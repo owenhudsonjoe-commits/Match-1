@@ -30,8 +30,9 @@ import {
   ROUND_OF_FAVOUR_CONFIG,
 } from './data/competitionData';
 
-const USER_EVAL_DELAY_SECONDS = 120; // 2 minutes to show user's 98% score
-const OPPONENT_EVAL_DELAY_SECONDS = 120; // 2 more minutes to show Peter Bind 96%, David Lobster 94% & winning message
+const USER_EVAL_DELAY_SECONDS = 120; // 2 minutes to show Ayesha Khan's 98% score
+const OPPONENT_EVAL_DELAY_SECONDS = 120; // 2 more minutes to show Peter Bind's 96% score
+const SECOND_OPPONENT_EVAL_DELAY_SECONDS = 120; // 2 more minutes to show David Lobster's 94% score & winning message
 
 type HistoryMatchId = 'match7' | 'match6' | 'match5' | 'match4' | 'match3' | 'match2' | 'match1';
 
@@ -51,7 +52,10 @@ export default function App() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
-  const totalWaitSeconds = USER_EVAL_DELAY_SECONDS + OPPONENT_EVAL_DELAY_SECONDS;
+  const hasSecondOpponent = Boolean(ROUND_OF_FAVOUR_CONFIG.secondOpponent);
+  const firstOpponentEndSeconds = USER_EVAL_DELAY_SECONDS + OPPONENT_EVAL_DELAY_SECONDS;
+  const totalWaitSeconds =
+    firstOpponentEndSeconds + (hasSecondOpponent ? SECOND_OPPONENT_EVAL_DELAY_SECONDS : 0);
   const elapsedSeconds =
     submissionTimestampMs !== null ? Math.max(0, (nowMs - submissionTimestampMs) / 1000) : 0;
 
@@ -64,14 +68,20 @@ export default function App() {
       match8Stage = 'evaluating_user';
       remainingSeconds = USER_EVAL_DELAY_SECONDS - elapsedSeconds;
       stageDurationSeconds = USER_EVAL_DELAY_SECONDS;
-    } else if (elapsedSeconds < totalWaitSeconds) {
+    } else if (elapsedSeconds < firstOpponentEndSeconds) {
       match8Stage = 'evaluating_opponent';
-      remainingSeconds = totalWaitSeconds - elapsedSeconds;
+      remainingSeconds = firstOpponentEndSeconds - elapsedSeconds;
       stageDurationSeconds = OPPONENT_EVAL_DELAY_SECONDS;
+    } else if (hasSecondOpponent && elapsedSeconds < totalWaitSeconds) {
+      match8Stage = 'evaluating_second_opponent';
+      remainingSeconds = totalWaitSeconds - elapsedSeconds;
+      stageDurationSeconds = SECOND_OPPONENT_EVAL_DELAY_SECONDS;
     } else {
       match8Stage = 'completed';
       remainingSeconds = 0;
-      stageDurationSeconds = OPPONENT_EVAL_DELAY_SECONDS;
+      stageDurationSeconds = hasSecondOpponent
+        ? SECOND_OPPONENT_EVAL_DELAY_SECONDS
+        : OPPONENT_EVAL_DELAY_SECONDS;
     }
   }
 

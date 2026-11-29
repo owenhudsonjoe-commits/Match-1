@@ -141,8 +141,8 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                   Boolean(row.isMatch6User) ||
                   Boolean(row.isMatch7User);
                 const isMatch8User = Boolean(row.isMatch8User);
-                const isMatch8Opponent =
-                  Boolean(row.isMatch8Opponent1) || Boolean(row.isMatch8Opponent2);
+                const isMatch8Opponent1 = Boolean(row.isMatch8Opponent1);
+                const isMatch8Opponent2 = Boolean(row.isMatch8Opponent2);
 
                 let resolvedTitle = row.articleTitle;
                 let resolvedScore = row.score;
@@ -160,14 +160,17 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                   } else if (match8Stage === 'evaluating_user') {
                     resolvedScore = 'Evaluating...';
                     resolvedStatus = 'Review in Progress';
-                  } else if (match8Stage === 'evaluating_opponent') {
+                  } else if (
+                    match8Stage === 'evaluating_opponent' ||
+                    match8Stage === 'evaluating_second_opponent'
+                  ) {
                     resolvedScore = `${MATCH_8_USER_SCORE}%`;
                     resolvedStatus = 'Evaluated';
                   } else {
                     resolvedScore = `${MATCH_8_USER_SCORE}%`;
                     resolvedStatus = 'Winner · Round of Favour';
                   }
-                } else if (isMatch8Opponent) {
+                } else if (isMatch8Opponent1) {
                   if (match8Stage === 'idle') {
                     resolvedScore = 'Pending';
                     resolvedStatus = 'Awaiting Round of Favour';
@@ -181,12 +184,31 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                     resolvedScore = row.score;
                     resolvedStatus = row.status;
                   }
+                } else if (isMatch8Opponent2) {
+                  if (match8Stage === 'idle') {
+                    resolvedScore = 'Pending';
+                    resolvedStatus = 'Awaiting Round of Favour';
+                  } else if (
+                    match8Stage === 'evaluating_user' ||
+                    match8Stage === 'evaluating_opponent'
+                  ) {
+                    resolvedScore = 'Queued';
+                    resolvedStatus = 'After Peter Bind';
+                  } else if (match8Stage === 'evaluating_second_opponent') {
+                    resolvedScore = 'Evaluating...';
+                    resolvedStatus = 'Review in Progress';
+                  } else {
+                    resolvedScore = row.score;
+                    resolvedStatus = row.status;
+                  }
                 }
 
                 const highlightWinner =
                   isPreviousUserWin ||
                   (isMatch8User &&
-                    (match8Stage === 'evaluating_opponent' || match8Stage === 'completed'));
+                    (match8Stage === 'evaluating_opponent' ||
+                      match8Stage === 'evaluating_second_opponent' ||
+                      match8Stage === 'completed'));
 
                 return (
                   <tr

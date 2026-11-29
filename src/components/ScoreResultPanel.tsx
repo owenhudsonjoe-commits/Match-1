@@ -27,7 +27,12 @@ import {
   MatchConfig,
 } from '../data/competitionData';
 
-export type EvaluationStage = 'idle' | 'evaluating_user' | 'evaluating_opponent' | 'completed';
+export type EvaluationStage =
+  | 'idle'
+  | 'evaluating_user'
+  | 'evaluating_opponent'
+  | 'evaluating_second_opponent'
+  | 'completed';
 
 interface ScoreResultPanelProps {
   match: MatchConfig;
@@ -102,14 +107,19 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
   const detectedKeywords =
     stats.extractedKeywords.length >= 3 ? stats.extractedKeywords : match.curatedKeywords;
 
-  const userScoreRevealed = stage === 'evaluating_opponent' || stage === 'completed';
-  const opponentRevealed = stage === 'completed';
+  const userScoreRevealed =
+    stage === 'evaluating_opponent' ||
+    stage === 'evaluating_second_opponent' ||
+    stage === 'completed';
+  const opponentRevealed =
+    stage === 'evaluating_second_opponent' || stage === 'completed';
+  const secondOpponentRevealed = stage === 'completed';
 
   const animatedUserScore = useAnimatedValue(match.userScore, userScoreRevealed, 1800);
   const animatedOpponentScore = useAnimatedValue(match.opponentScore, opponentRevealed, 1800);
   const animatedSecondOpponentScore = useAnimatedValue(
     match.secondOpponent?.score ?? 0,
-    opponentRevealed,
+    secondOpponentRevealed,
     1800
   );
 
@@ -234,9 +244,8 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
             <span>
               Submission locked for {match.label} · After {match.user}&rsquo;s percentage appears,{' '}
               {match.secondOpponent
-                ? `${match.opponent}'s & ${match.secondOpponent.name}'s scores`
-                : `${match.opponent}'s score`}{' '}
-              and the winning message will reveal after 2 additional minutes.
+                ? `${match.opponent}'s score reveals after 2 minutes, followed by ${match.secondOpponent.name}'s score and the winning message after 2 additional minutes.`
+                : `${match.opponent}'s score and the winning message will reveal after 2 additional minutes.`}
             </span>
           </div>
         </div>
@@ -467,8 +476,9 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                   />
                 </div>
                 <p className="mt-2 text-xs text-[#5F6368]">
-                  Reviewing {match.opponent}&rsquo;s percentage and preparing the official{' '}
-                  {match.label} winning message.
+                  {match.secondOpponent
+                    ? `Reviewing ${match.opponent}\u2019s percentage before evaluating ${match.secondOpponent.name}.`
+                    : `Reviewing ${match.opponent}\u2019s percentage and preparing the official ${match.label} winning message.`}
                 </p>
               </div>
             ) : (
@@ -481,7 +491,12 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[#3C4043]">{match.opponent}</span>
                   <span className="font-mono font-medium text-[#5F6368] tabular-nums">
-                    {animatedOpponentScore}% · {match.secondOpponent ? '2nd' : 'Opponent'}
+                    {animatedOpponentScore}% ·{' '}
+                    {stage === 'completed'
+                      ? match.secondOpponent
+                        ? '2nd'
+                        : 'Opponent'
+                      : 'Evaluated'}
                   </span>
                 </div>
                 <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
@@ -495,9 +510,26 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
               </motion.div>
             )}
 
-            {/* Opponent 2 Card (Triple Threat Match) */}
+            {/* Opponent 2 Card (Triple Threat Match — reveals 2 minutes after Opponent 1) */}
             {match.secondOpponent &&
               (stage === 'evaluating_opponent' ? (
+                <div className="rounded-xl border border-[#DADCE0] bg-[#F8F9FA] p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-[#202124]">
+                      {match.secondOpponent.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#5F6368] tabular-nums">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Queued · +2:00 after {match.opponent}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]" />
+                  <p className="mt-2 text-xs text-[#5F6368]">
+                    {match.secondOpponent.name}&rsquo;s 2-minute evaluation begins right after{' '}
+                    {match.opponent}&rsquo;s score is revealed.
+                  </p>
+                </div>
+              ) : stage === 'evaluating_second_opponent' ? (
                 <div className="rounded-xl border border-[#DADCE0] bg-[#F8F9FA] p-4">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="font-medium text-[#202124]">
@@ -510,13 +542,13 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                   </div>
                   <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
                     <div
-                      className="h-full rounded-full bg-[#FBBC05] transition-[width] duration-300"
+                      className="h-full rounded-full bg-[#EA4335] transition-[width] duration-300"
                       style={{ width: `${stageProgressPct}%` }}
                     />
                   </div>
                   <p className="mt-2 text-xs text-[#5F6368]">
-                    Reviewing {match.secondOpponent.name}&rsquo;s percentage for the Triple Threat
-                    scorecard.
+                    Reviewing {match.secondOpponent.name}&rsquo;s percentage and preparing the
+                    official {match.label} winning message.
                   </p>
                 </div>
               ) : (
