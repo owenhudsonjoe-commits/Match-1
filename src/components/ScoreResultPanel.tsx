@@ -200,7 +200,10 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs font-medium text-[#1A73E8]">
                 <Clock className="h-4 w-4" aria-hidden="true" />
-                <span>Step 1 of 2 · {match.label} Article Review in Progress</span>
+                <span>
+                  Step 1 of {match.secondOpponent ? 3 : 2} · {match.label} Article Review in
+                  Progress
+                </span>
                 <span aria-hidden="true" className="text-[#5F6368]">·</span>
                 <span className="text-[#5F6368]">{submittedAt}</span>
               </div>
