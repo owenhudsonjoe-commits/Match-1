@@ -19,6 +19,9 @@ import {
   MATCH_6_OPPONENT,
   MATCH_6_OPPONENT_SCORE,
   MATCH_6_USER_SCORE,
+  MATCH_7_OPPONENT,
+  MATCH_7_OPPONENT_SCORE,
+  MATCH_7_USER_SCORE,
   MatchConfig,
 } from '../data/competitionData';
 
@@ -64,20 +67,28 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
       opponent: MATCH_6_OPPONENT,
       opponentScore: MATCH_6_OPPONENT_SCORE,
     },
+    {
+      label: 'Match 7 · SF',
+      userScore: MATCH_7_USER_SCORE,
+      opponent: MATCH_7_OPPONENT,
+      opponentScore: MATCH_7_OPPONENT_SCORE,
+    },
   ];
 
-  const isSemifinalActive = activeMatch.id === 'match7';
+  const isRoundOfFavourActive = activeMatch.id === 'match8';
 
   return (
     <section className="pt-8 pb-6 text-center">
       {/* Unboxed Stage Kicker */}
       <div className="mb-2.5 flex items-center justify-center gap-2 text-xs font-medium text-[#5F6368]">
         <span className="font-semibold text-[#B06000]">
-          {isSemifinalActive ? 'Semifinal Stage' : activeMatch.label}
+          {isRoundOfFavourActive ? 'Round of Favour' : activeMatch.label}
         </span>
         <span aria-hidden="true">·</span>
         <span>
-          {isSemifinalActive ? 'Final Four Editorial Bracket' : activeMatch.bracketSubtitle}
+          {isRoundOfFavourActive
+            ? 'Triple Threat Editorial Showcase'
+            : activeMatch.bracketSubtitle}
         </span>
       </div>
 
@@ -98,16 +109,16 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
         Article Writing Competition
       </p>
 
-      {/* Elevated Semifinal Matchup Header Card */}
-      <div className="mt-5 mx-auto max-w-2xl rounded-2xl border border-[#DADCE0] bg-white px-5 py-3.5 shadow-[0_1px_4px_rgba(32,33,36,0.06)]">
+      {/* Elevated Matchup Header Card */}
+      <div className="mt-5 mx-auto max-w-3xl rounded-2xl border border-[#DADCE0] bg-white px-5 py-3.5 shadow-[0_1px_4px_rgba(32,33,36,0.06)]">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium text-[#5F6368]">
           <span className="font-semibold text-[#1A73E8]">{activeMatch.label}</span>
           <span aria-hidden="true">·</span>
           <span>{activeMatch.bracketSubtitle}</span>
-          {isSemifinalActive && (
+          {isRoundOfFavourActive && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="text-[#137333] font-medium">6–0 Unbeaten Run</span>
+              <span className="text-[#137333] font-medium">7–0 Unbeaten Run</span>
             </>
           )}
         </div>
@@ -116,17 +127,25 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
           <span className="font-display font-bold text-[#202124]">{activeMatch.user}</span>
           <span className="font-mono text-xs font-semibold text-[#B06000]">vs</span>
           <span className="font-display font-semibold text-[#3C4043]">{activeMatch.opponent}</span>
+          {activeMatch.secondOpponent && (
+            <>
+              <span className="font-mono text-xs font-semibold text-[#B06000]">vs</span>
+              <span className="font-display font-semibold text-[#3C4043]">
+                {activeMatch.secondOpponent.name}
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Last Matches Score Ledger (Round of 16 & Quarterfinal: Matches 1–6) */}
+      {/* Last Matches Score Ledger (Matches 1–7) */}
       <div className="mt-3.5 mx-auto max-w-5xl rounded-2xl border border-[#E8EAED] bg-[#F8F9FA]/90 px-4 py-3 text-left">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#E8EAED] text-xs">
           <span className="font-semibold text-[#202124]">
-            Last Matches Score Record (Round of 16 &amp; Quarterfinal)
+            Last Matches Score Record (Round of 16, Quarterfinal &amp; Semifinal)
           </span>
           <span className="font-mono text-[#137333] font-medium tabular-nums">
-            Ayesha Khan · 6 Wins · 0 Losses
+            Ayesha Khan · 7 Wins · 0 Losses
           </span>
         </div>
 

@@ -88,12 +88,18 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
                 id="paste-section-heading"
                 className="font-display text-base font-semibold text-[#202124] truncate"
               >
-                {match.label} Semifinal Workspace
+                {match.secondOpponent
+                  ? `${match.label} Triple Threat Workspace`
+                  : `${match.label} Editorial Workspace`}
               </h2>
               <p className="text-xs text-[#5F6368] truncate">
                 Writer: <span className="font-medium text-[#202124]">{match.user}</span>
                 <span aria-hidden="true"> · </span>
-                Opponent: <span className="font-medium text-[#202124]">{match.opponent}</span>
+                {match.secondOpponent ? 'Opponents: ' : 'Opponent: '}
+                <span className="font-medium text-[#202124]">
+                  {match.opponent}
+                  {match.secondOpponent ? ` & ${match.secondOpponent.name}` : ''}
+                </span>
                 <span aria-hidden="true"> · </span>
                 <span>Single submission</span>
               </p>
@@ -149,7 +155,9 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
               onChangeBody(e.target.value);
               if (notice) setNotice(null);
             }}
-            placeholder={`${match.user} — write or paste your ${match.label} competition article vs ${match.opponent} here (Ctrl+V / Cmd+V)...`}
+            placeholder={`${match.user} — write or paste your ${match.label} competition article vs ${match.opponent}${
+              match.secondOpponent ? ` & ${match.secondOpponent.name}` : ''
+            } here (Ctrl+V / Cmd+V)...`}
             className="w-full resize-y bg-transparent text-[15px] leading-[1.7] text-[#202124] placeholder:text-[#80868B] focus:outline-none min-h-[260px]"
           />
         </div>

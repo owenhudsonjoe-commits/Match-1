@@ -20,7 +20,11 @@ import {
   MATCH_6_OPPONENT_SCORE,
   MATCH_6_USER_SCORE,
   MATCH_7_OPPONENT,
+  MATCH_7_OPPONENT_SCORE,
   MATCH_7_USER_SCORE,
+  MATCH_8_OPPONENT_1,
+  MATCH_8_OPPONENT_2,
+  MATCH_8_USER_SCORE,
   MATCH_STANDINGS,
   RUBRIC_BANDS,
 } from '../data/competitionData';
@@ -48,7 +52,7 @@ export const RubricPanel: React.FC<RubricPanelProps> = ({ onBackToMatch }) => {
             onClick={onBackToMatch}
             className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8]"
           >
-            Back to Match 7
+            Back to Round of Favour
           </button>
         </div>
 
@@ -76,14 +80,14 @@ export const RubricPanel: React.FC<RubricPanelProps> = ({ onBackToMatch }) => {
 };
 
 interface StandingsPanelProps {
-  match7Stage: EvaluationStage;
-  match7ArticleTitle: string;
+  match8Stage: EvaluationStage;
+  match8ArticleTitle: string;
   onBackToMatch: () => void;
 }
 
 export const StandingsPanel: React.FC<StandingsPanelProps> = ({
-  match7Stage,
-  match7ArticleTitle,
+  match8Stage,
+  match8ArticleTitle,
   onBackToMatch,
 }) => {
   return (
@@ -92,7 +96,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F1F3F4] pb-5">
           <div>
             <h2 className="font-display text-2xl font-bold text-[#202124] tracking-tight">
-              Competition Standings — Matches 1 to 7 (Semifinal)
+              Competition Standings — Matches 1 to 7 &amp; Round of Favour (Triple Threat)
             </h2>
             <p className="mt-1 text-sm text-[#5F6368]">
               M1 ({MATCH_1_USER_SCORE}% vs {MATCH_1_OPPONENT} {MATCH_1_OPPONENT_SCORE}%), M2 (
@@ -100,8 +104,9 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
               {MATCH_3_USER_SCORE}% vs {MATCH_3_OPPONENT} {MATCH_3_OPPONENT_SCORE}%), M4 (
               {MATCH_4_USER_SCORE}% vs {MATCH_4_OPPONENT} {MATCH_4_OPPONENT_SCORE}%), M5 (
               {MATCH_5_USER_SCORE}% vs {MATCH_5_OPPONENT} {MATCH_5_OPPONENT_SCORE}%), M6 QF (
-              {MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT} {MATCH_6_OPPONENT_SCORE}%), and M7 SF (
-              {COMPETITOR_USER} vs {MATCH_7_OPPONENT}).
+              {MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT} {MATCH_6_OPPONENT_SCORE}%), M7 SF (
+              {MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT} {MATCH_7_OPPONENT_SCORE}%), and Round of
+              Favour ({COMPETITOR_USER} vs {MATCH_8_OPPONENT_1} vs {MATCH_8_OPPONENT_2}).
             </p>
           </div>
           <button
@@ -109,7 +114,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
             onClick={onBackToMatch}
             className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8]"
           >
-            Back to Match 7
+            Back to Round of Favour
           </button>
         </div>
 
@@ -133,40 +138,42 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                   Boolean(row.isMatch3User) ||
                   Boolean(row.isMatch4User) ||
                   Boolean(row.isMatch5User) ||
-                  Boolean(row.isMatch6User);
-                const isMatch7User = Boolean(row.isMatch7User);
-                const isMatch7Opponent = Boolean(row.isMatch7Opponent);
+                  Boolean(row.isMatch6User) ||
+                  Boolean(row.isMatch7User);
+                const isMatch8User = Boolean(row.isMatch8User);
+                const isMatch8Opponent =
+                  Boolean(row.isMatch8Opponent1) || Boolean(row.isMatch8Opponent2);
 
                 let resolvedTitle = row.articleTitle;
                 let resolvedScore = row.score;
                 let resolvedStatus = row.status;
 
-                if (isMatch7User) {
+                if (isMatch8User) {
                   resolvedTitle =
-                    match7ArticleTitle.trim() ||
-                    (match7Stage !== 'idle'
-                      ? 'Submitted Match 7 Entry'
+                    match8ArticleTitle.trim() ||
+                    (match8Stage !== 'idle'
+                      ? 'Submitted Round of Favour Entry'
                       : 'Awaiting Submission');
-                  if (match7Stage === 'idle') {
+                  if (match8Stage === 'idle') {
                     resolvedScore = 'Pending';
                     resolvedStatus = 'Ready to Submit';
-                  } else if (match7Stage === 'evaluating_user') {
+                  } else if (match8Stage === 'evaluating_user') {
                     resolvedScore = 'Evaluating...';
                     resolvedStatus = 'Review in Progress';
-                  } else if (match7Stage === 'evaluating_opponent') {
-                    resolvedScore = `${MATCH_7_USER_SCORE}%`;
+                  } else if (match8Stage === 'evaluating_opponent') {
+                    resolvedScore = `${MATCH_8_USER_SCORE}%`;
                     resolvedStatus = 'Evaluated';
                   } else {
-                    resolvedScore = `${MATCH_7_USER_SCORE}%`;
-                    resolvedStatus = 'Winner · Match 7';
+                    resolvedScore = `${MATCH_8_USER_SCORE}%`;
+                    resolvedStatus = 'Winner · Round of Favour';
                   }
-                } else if (isMatch7Opponent) {
-                  if (match7Stage === 'idle') {
+                } else if (isMatch8Opponent) {
+                  if (match8Stage === 'idle') {
                     resolvedScore = 'Pending';
-                    resolvedStatus = 'Awaiting Match 7';
+                    resolvedStatus = 'Awaiting Round of Favour';
                   } else if (
-                    match7Stage === 'evaluating_user' ||
-                    match7Stage === 'evaluating_opponent'
+                    match8Stage === 'evaluating_user' ||
+                    match8Stage === 'evaluating_opponent'
                   ) {
                     resolvedScore = 'Evaluating...';
                     resolvedStatus = 'Review in Progress';
@@ -178,13 +185,13 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
 
                 const highlightWinner =
                   isPreviousUserWin ||
-                  (isMatch7User &&
-                    (match7Stage === 'evaluating_opponent' || match7Stage === 'completed'));
+                  (isMatch8User &&
+                    (match8Stage === 'evaluating_opponent' || match8Stage === 'completed'));
 
                 return (
                   <tr
                     key={`${row.match}-${row.competitor}`}
-                    className={isPreviousUserWin || isMatch7User ? 'bg-[#F8FBFF]' : 'bg-white'}
+                    className={isPreviousUserWin || isMatch8User ? 'bg-[#F8FBFF]' : 'bg-white'}
                   >
                     <td className="py-3.5 pr-4 font-mono text-[#5F6368] tabular-nums">
                       #{row.rank}

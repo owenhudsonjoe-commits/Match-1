@@ -21,6 +21,9 @@ import {
   MATCH_6_OPPONENT,
   MATCH_6_OPPONENT_SCORE,
   MATCH_6_USER_SCORE,
+  MATCH_7_OPPONENT,
+  MATCH_7_OPPONENT_SCORE,
+  MATCH_7_USER_SCORE,
   MatchConfig,
 } from '../data/competitionData';
 
@@ -104,6 +107,11 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
 
   const animatedUserScore = useAnimatedValue(match.userScore, userScoreRevealed, 1800);
   const animatedOpponentScore = useAnimatedValue(match.opponentScore, opponentRevealed, 1800);
+  const animatedSecondOpponentScore = useAnimatedValue(
+    match.secondOpponent?.score ?? 0,
+    opponentRevealed,
+    1800
+  );
 
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
@@ -118,21 +126,28 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
   );
 
   const handleDownloadReport = () => {
+    const opponentsLabel = match.secondOpponent
+      ? `${match.opponent} vs ${match.secondOpponent.name}`
+      : match.opponent;
+
     const matchOutcomeLine =
       stage === 'completed'
-        ? `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) — ${match.user} Wins ${match.label}!`
-        : `Match Outcome: ${match.opponent} score & ${match.label} winning message pending (${formatCountdown(remainingSeconds)} remaining)`;
+        ? match.secondOpponent
+          ? `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) & ${match.secondOpponent.name} (${match.secondOpponent.score}%) — ${match.user} Wins ${match.label}!`
+          : `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) — ${match.user} Wins ${match.label}!`
+        : `Match Outcome: Opponent scores & ${match.label} winning message pending (${formatCountdown(remainingSeconds)} remaining)`;
 
     const reportLines = [
       'GOOGLE ARTICLE WRITING COMPETITION — OFFICIAL SCORE REPORT',
       '=========================================================',
-      `Match: ${match.label} (${match.user} vs ${match.opponent}) — ${match.bracketSubtitle}`,
+      `Match: ${match.label} (${match.user} vs ${opponentsLabel}) — ${match.bracketSubtitle}`,
       `Match 1 Record: ${match.user} (${MATCH_1_USER_SCORE}%) vs ${MATCH_1_OPPONENT} (${MATCH_1_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 2 Record: ${match.user} (${MATCH_2_USER_SCORE}%) vs ${MATCH_2_OPPONENT} (${MATCH_2_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 3 Record: ${match.user} (${MATCH_3_USER_SCORE}%) vs ${MATCH_3_OPPONENT} (${MATCH_3_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 4 Record: ${match.user} (${MATCH_4_USER_SCORE}%) vs ${MATCH_4_OPPONENT} (${MATCH_4_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 5 Record: ${match.user} (${MATCH_5_USER_SCORE}%) vs ${MATCH_5_OPPONENT} (${MATCH_5_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 6 Record: ${match.user} (${MATCH_6_USER_SCORE}%) vs ${MATCH_6_OPPONENT} (${MATCH_6_OPPONENT_SCORE}%) — Winner: ${match.user}`,
+      `Match 7 Record: ${match.user} (${MATCH_7_USER_SCORE}%) vs ${MATCH_7_OPPONENT} (${MATCH_7_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Competitor: ${match.user}`,
       `Article Title: ${displayTitle}`,
       `Submitted At: ${submittedAt}`,
@@ -218,8 +233,10 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
           <div className="mt-6 border-t border-[#F1F3F4] pt-4 text-xs text-[#5F6368]">
             <span>
               Submission locked for {match.label} · After {match.user}&rsquo;s percentage appears,{' '}
-              {match.opponent}&rsquo;s score and the winning message will reveal after 2 additional
-              minutes.
+              {match.secondOpponent
+                ? `${match.opponent}'s & ${match.secondOpponent.name}'s scores`
+                : `${match.opponent}'s score`}{' '}
+              and the winning message will reveal after 2 additional minutes.
             </span>
           </div>
         </div>
@@ -249,7 +266,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
           >
             <div
               className={`rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                match.id === 'match7'
+                match.id === 'match8' || match.id === 'match7'
                   ? 'border-[#A8DAB5] bg-[linear-gradient(135deg,#E6F4EA_0%,#FEF7E0_100%)] shadow-[0_4px_18px_rgba(19,115,51,0.08)]'
                   : 'border-[#CEEAD6] bg-[#E6F4EA]'
               }`}
@@ -257,25 +274,30 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
               <div className="flex items-start sm:items-center gap-4">
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${
-                    match.id === 'match7' ? 'bg-[#137333]' : 'bg-[#34A853]'
+                    match.id === 'match8' || match.id === 'match7' ? 'bg-[#137333]' : 'bg-[#34A853]'
                   }`}
                 >
                   <Trophy className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-[#137333]">
-                    {match.id === 'match7'
-                      ? 'Official Semifinal Winning Announcement — Advances to Final'
-                      : `Official ${match.label} Winning Announcement`}
+                    {match.id === 'match8'
+                      ? 'Official Round of Favour Triple Threat Winning Announcement'
+                      : match.id === 'match7'
+                        ? 'Official Semifinal Winning Announcement — Advances to Final'
+                        : `Official ${match.label} Winning Announcement`}
                   </div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-[#202124] tracking-tight">
                     Congratulations, {match.user}! You Won {match.label} ({match.userScore}% vs{' '}
-                    {match.opponentScore}%)
+                    {match.opponentScore}%
+                    {match.secondOpponent ? ` vs ${match.secondOpponent.score}%` : ''})
                   </h3>
                   <p className="mt-1 text-sm text-[#3C4043]">
-                    {match.user} defeated {match.opponent} by a +
-                    {match.userScore - match.opponentScore}% margin with superior wording and
-                    impressive keyword depth.
+                    {match.secondOpponent
+                      ? `${match.user} defeated ${match.opponent} (${match.opponentScore}%) and ${match.secondOpponent.name} (${match.secondOpponent.score}%) in the Triple Threat Match with superior wording and impressive keyword depth.`
+                      : `${match.user} defeated ${match.opponent} by a +${
+                          match.userScore - match.opponentScore
+                        }% margin with superior wording and impressive keyword depth.`}
                   </p>
                 </div>
               </div>
@@ -390,7 +412,9 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3 className="font-display text-sm font-semibold text-[#202124] flex items-center gap-2">
               <Award className="h-4 w-4 text-[#FBBC05]" aria-hidden="true" />
-              {match.label} Head-to-Head Result
+              {match.secondOpponent
+                ? `${match.label} Triple Threat Result`
+                : `${match.label} Head-to-Head Result`}
             </h3>
             <button
               type="button"
@@ -401,7 +425,11 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              match.secondOpponent ? 'md:grid-cols-3' : 'sm:grid-cols-2'
+            }`}
+          >
             {/* Ayesha Khan Card */}
             <div className="rounded-xl border border-[#D2E3FC] bg-[#F8FBFF] p-4">
               <div className="flex items-center justify-between gap-2 text-sm">
@@ -422,7 +450,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
               </div>
             </div>
 
-            {/* Opponent Card: either 2-min countdown or slow-revealed score */}
+            {/* Opponent 1 Card: either 2-min countdown or slow-revealed score */}
             {stage === 'evaluating_opponent' ? (
               <div className="rounded-xl border border-[#DADCE0] bg-[#F8F9FA] p-4">
                 <div className="flex items-center justify-between gap-2 text-sm">
@@ -453,7 +481,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[#3C4043]">{match.opponent}</span>
                   <span className="font-mono font-medium text-[#5F6368] tabular-nums">
-                    {animatedOpponentScore}% · Opponent
+                    {animatedOpponentScore}% · {match.secondOpponent ? '2nd' : 'Opponent'}
                   </span>
                 </div>
                 <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
@@ -466,9 +494,74 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 </div>
               </motion.div>
             )}
+
+            {/* Opponent 2 Card (Triple Threat Match) */}
+            {match.secondOpponent &&
+              (stage === 'evaluating_opponent' ? (
+                <div className="rounded-xl border border-[#DADCE0] bg-[#F8F9FA] p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-[#202124]">
+                      {match.secondOpponent.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#1A73E8] tabular-nums">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reveals in {formatCountdown(remainingSeconds)}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
+                    <div
+                      className="h-full rounded-full bg-[#FBBC05] transition-[width] duration-300"
+                      style={{ width: `${stageProgressPct}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-xs text-[#5F6368]">
+                    Reviewing {match.secondOpponent.name}&rsquo;s percentage for the Triple Threat
+                    scorecard.
+                  </p>
+                </div>
+              ) : (
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.15, delay: 0.15, ease: SLOW_EASE }}
+                  className="rounded-xl border border-[#DADCE0] bg-[#F8F9FA] p-4"
+                >
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-[#3C4043]">
+                      {match.secondOpponent.name}
+                    </span>
+                    <span className="font-mono font-medium text-[#5F6368] tabular-nums">
+                      {animatedSecondOpponentScore}% · 3rd
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
+                    <motion.div
+                      className="h-full rounded-full bg-[#EA4335]"
+                      initial={prefersReducedMotion ? false : { width: '0%' }}
+                      animate={{ width: `${match.secondOpponent.score}%` }}
+                      transition={{ duration: 1.8, delay: 0.35, ease: SLOW_EASE }}
+                    />
+                  </div>
+                </motion.div>
+              ))}
           </div>
 
           {/* Previous Matches Reference Strip */}
+          {match.id === 'match8' && (
+            <div className="mt-4 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6368]">
+              <span>
+                <span className="font-semibold text-[#202124]">Last Matches:</span>{' '}
+                M1 ({MATCH_1_USER_SCORE}% vs {MATCH_1_OPPONENT_SCORE}%) · M2 ({MATCH_2_USER_SCORE}
+                % vs {MATCH_2_OPPONENT_SCORE}%) · M3 ({MATCH_3_USER_SCORE}% vs{' '}
+                {MATCH_3_OPPONENT_SCORE}%) · M4 ({MATCH_4_USER_SCORE}% vs {MATCH_4_OPPONENT_SCORE}
+                %) · M5 ({MATCH_5_USER_SCORE}% vs {MATCH_5_OPPONENT_SCORE}%) · M6 QF (
+                {MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT_SCORE}%) · M7 SF ({MATCH_7_USER_SCORE}%
+                vs {MATCH_7_OPPONENT_SCORE}%)
+              </span>
+              <span className="font-medium text-[#137333]">7–0 Record · {match.user}</span>
+            </div>
+          )}
+
           {match.id === 'match7' && (
             <div className="mt-4 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6368]">
               <span>

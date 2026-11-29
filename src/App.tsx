@@ -25,17 +25,20 @@ import {
   MATCH_6_OPPONENT_SCORE,
   MATCH_6_USER_SCORE,
   MATCH_7_CONFIG,
+  MATCH_7_OPPONENT_SCORE,
+  MATCH_7_USER_SCORE,
+  ROUND_OF_FAVOUR_CONFIG,
 } from './data/competitionData';
 
-const USER_EVAL_DELAY_SECONDS = 120; // 2 minutes to show user's 92% score
-const OPPONENT_EVAL_DELAY_SECONDS = 120; // 2 more minutes to show Kevin Foster 90% & winning message
+const USER_EVAL_DELAY_SECONDS = 120; // 2 minutes to show user's 98% score
+const OPPONENT_EVAL_DELAY_SECONDS = 120; // 2 more minutes to show Peter Bind 96%, David Lobster 94% & winning message
 
-type HistoryMatchId = 'match6' | 'match5' | 'match4' | 'match3' | 'match2' | 'match1';
+type HistoryMatchId = 'match7' | 'match6' | 'match5' | 'match4' | 'match3' | 'match2' | 'match1';
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
-  const [activeTab, setActiveTab] = useState<ActiveTab>('match7');
-  const [selectedHistoryMatch, setSelectedHistoryMatch] = useState<HistoryMatchId>('match6');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('match8');
+  const [selectedHistoryMatch, setSelectedHistoryMatch] = useState<HistoryMatchId>('match7');
   const [articleTitle, setArticleTitle] = useState('');
   const [articleBody, setArticleBody] = useState('');
 
@@ -52,30 +55,30 @@ export default function App() {
   const elapsedSeconds =
     submissionTimestampMs !== null ? Math.max(0, (nowMs - submissionTimestampMs) / 1000) : 0;
 
-  let match7Stage: EvaluationStage = 'idle';
+  let match8Stage: EvaluationStage = 'idle';
   let remainingSeconds = 0;
   let stageDurationSeconds = USER_EVAL_DELAY_SECONDS;
 
   if (submissionTimestampMs !== null) {
     if (elapsedSeconds < USER_EVAL_DELAY_SECONDS) {
-      match7Stage = 'evaluating_user';
+      match8Stage = 'evaluating_user';
       remainingSeconds = USER_EVAL_DELAY_SECONDS - elapsedSeconds;
       stageDurationSeconds = USER_EVAL_DELAY_SECONDS;
     } else if (elapsedSeconds < totalWaitSeconds) {
-      match7Stage = 'evaluating_opponent';
+      match8Stage = 'evaluating_opponent';
       remainingSeconds = totalWaitSeconds - elapsedSeconds;
       stageDurationSeconds = OPPONENT_EVAL_DELAY_SECONDS;
     } else {
-      match7Stage = 'completed';
+      match8Stage = 'completed';
       remainingSeconds = 0;
       stageDurationSeconds = OPPONENT_EVAL_DELAY_SECONDS;
     }
   }
 
-  const hasSubmittedMatch7 = match7Stage !== 'idle';
+  const hasSubmittedMatch8 = match8Stage !== 'idle';
 
   useEffect(() => {
-    if (submissionTimestampMs === null || match7Stage === 'completed') {
+    if (submissionTimestampMs === null || match8Stage === 'completed') {
       return;
     }
 
@@ -84,10 +87,10 @@ export default function App() {
     }, 250);
 
     return () => window.clearInterval(intervalId);
-  }, [submissionTimestampMs, match7Stage]);
+  }, [submissionTimestampMs, match8Stage]);
 
   const handleFocusEditor = () => {
-    if (hasSubmittedMatch7) return;
+    if (hasSubmittedMatch8) return;
     requestAnimationFrame(() => {
       textareaRef.current?.focus();
       textareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -95,7 +98,7 @@ export default function App() {
   };
 
   const handleSubmitArticle = () => {
-    if (hasSubmittedMatch7) return;
+    if (hasSubmittedMatch8) return;
     const now = new Date();
     const formattedTime = now.toLocaleTimeString([], {
       hour: '2-digit',
@@ -125,16 +128,18 @@ export default function App() {
             ? MATCH_4_CONFIG
             : selectedHistoryMatch === 'match5'
               ? MATCH_5_CONFIG
-              : MATCH_6_CONFIG;
+              : selectedHistoryMatch === 'match6'
+                ? MATCH_6_CONFIG
+                : MATCH_7_CONFIG;
 
-  const activeWordmarkMatch = activeTab === 'history' ? historyMatchConfig : MATCH_7_CONFIG;
+  const activeWordmarkMatch = activeTab === 'history' ? historyMatchConfig : ROUND_OF_FAVOUR_CONFIG;
 
   return (
     <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_80%_420px_at_50%_0%,rgba(26,115,232,0.045)_0%,rgba(251,188,5,0.03)_42%,#ffffff_100%)] text-[#202124]">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        hasSubmittedMatch7={hasSubmittedMatch7}
+        hasSubmittedMatch8={hasSubmittedMatch8}
         onFocusEditor={handleFocusEditor}
       />
 
@@ -142,10 +147,10 @@ export default function App() {
         <div className="mx-auto max-w-6xl">
           <GoogleWordmark activeMatch={activeWordmarkMatch} />
 
-          {activeTab === 'match7' && (
+          {activeTab === 'match8' && (
             <>
               <AnimatePresence initial={false}>
-                {!hasSubmittedMatch7 && (
+                {!hasSubmittedMatch8 && (
                   <motion.div
                     key="article-editor-wrapper"
                     initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
@@ -158,7 +163,7 @@ export default function App() {
                     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <ArticleEditor
-                      match={MATCH_7_CONFIG}
+                      match={ROUND_OF_FAVOUR_CONFIG}
                       title={articleTitle}
                       body={articleBody}
                       onChangeTitle={setArticleTitle}
@@ -170,11 +175,11 @@ export default function App() {
                 )}
               </AnimatePresence>
 
-              {match7Stage !== 'idle' && (
+              {match8Stage !== 'idle' && (
                 <div ref={resultRef} className="scroll-mt-6">
                   <ScoreResultPanel
-                    match={MATCH_7_CONFIG}
-                    stage={match7Stage}
+                    match={ROUND_OF_FAVOUR_CONFIG}
+                    stage={match8Stage}
                     remainingSeconds={remainingSeconds}
                     stageDurationSeconds={stageDurationSeconds}
                     title={submittedTitle}
@@ -191,6 +196,17 @@ export default function App() {
             <div className="mx-auto w-full max-w-4xl space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DADCE0] bg-[#F8F9FA] p-4">
                 <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#E8EAED] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedHistoryMatch('match7')}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      selectedHistoryMatch === 'match7'
+                        ? 'bg-white text-[#202124] shadow-sm'
+                        : 'text-[#5F6368] hover:text-[#202124]'
+                    }`}
+                  >
+                    Match 7 ({MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT_SCORE}%)
+                  </button>
                   <button
                     type="button"
                     onClick={() => setSelectedHistoryMatch('match6')}
@@ -261,10 +277,10 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('match7')}
+                  onClick={() => setActiveTab('match8')}
                   className="rounded-md bg-[#1A73E8] px-4 py-2 text-xs font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Back to Match 7
+                  Back to Round of Favour
                 </button>
               </div>
 
@@ -283,14 +299,14 @@ export default function App() {
           )}
 
           {activeTab === 'rubric' && (
-            <RubricPanel onBackToMatch={() => setActiveTab('match7')} />
+            <RubricPanel onBackToMatch={() => setActiveTab('match8')} />
           )}
 
           {activeTab === 'standings' && (
             <StandingsPanel
-              match7Stage={match7Stage}
-              match7ArticleTitle={submittedTitle || articleTitle}
-              onBackToMatch={() => setActiveTab('match7')}
+              match8Stage={match8Stage}
+              match8ArticleTitle={submittedTitle || articleTitle}
+              onBackToMatch={() => setActiveTab('match8')}
             />
           )}
         </div>
@@ -304,15 +320,17 @@ export default function App() {
             M3 ({MATCH_3_USER_SCORE}% vs {MATCH_3_OPPONENT_SCORE}%) · M4 ({MATCH_4_USER_SCORE}% vs{' '}
             {MATCH_4_OPPONENT_SCORE}%) · M5 ({MATCH_5_USER_SCORE}% vs {MATCH_5_OPPONENT_SCORE}%) ·
             M6 QF ({MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT_SCORE}%) · M7 SF (
-            {MATCH_7_CONFIG.user} vs {MATCH_7_CONFIG.opponent})
+            {MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT_SCORE}%) · Round of Favour (
+            {ROUND_OF_FAVOUR_CONFIG.user} vs {ROUND_OF_FAVOUR_CONFIG.opponent} vs{' '}
+            {ROUND_OF_FAVOUR_CONFIG.secondOpponent?.name})
           </div>
           <div className="flex items-center gap-5">
             <button
               type="button"
-              onClick={() => setActiveTab('match7')}
+              onClick={() => setActiveTab('match8')}
               className="hover:text-[#202124] cursor-pointer"
             >
-              Match 7
+              Round of Favour
             </button>
             <button
               type="button"

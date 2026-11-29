@@ -18,8 +18,14 @@ export interface ArticleStats {
   extractedKeywords: string[];
 }
 
+export interface MatchOpponent {
+  name: string;
+  score: number;
+  articleTitle: string;
+}
+
 export interface MatchConfig {
-  id: 'match1' | 'match2' | 'match3' | 'match4' | 'match5' | 'match6' | 'match7';
+  id: 'match1' | 'match2' | 'match3' | 'match4' | 'match5' | 'match6' | 'match7' | 'match8';
   label: string;
   bracketSubtitle: string;
   user: string;
@@ -27,6 +33,7 @@ export interface MatchConfig {
   opponentArticleTitle: string;
   userScore: number;
   opponentScore: number;
+  secondOpponent?: MatchOpponent;
   sampleTitle: string;
   sampleBody: string;
   criteria: RubricCriterion[];
@@ -49,6 +56,9 @@ export interface CompetitorStanding {
   isMatch6Opponent?: boolean;
   isMatch7User?: boolean;
   isMatch7Opponent?: boolean;
+  isMatch8User?: boolean;
+  isMatch8Opponent1?: boolean;
+  isMatch8Opponent2?: boolean;
 }
 
 export const COMPETITOR_USER = 'Ayesha Khan';
@@ -80,6 +90,12 @@ export const MATCH_6_OPPONENT_SCORE = 91;
 export const MATCH_7_OPPONENT = 'Kevin Foster';
 export const MATCH_7_USER_SCORE = 92;
 export const MATCH_7_OPPONENT_SCORE = 90;
+
+export const MATCH_8_OPPONENT_1 = 'Peter Bind';
+export const MATCH_8_OPPONENT_1_SCORE = 96;
+export const MATCH_8_OPPONENT_2 = 'David Lobster';
+export const MATCH_8_OPPONENT_2_SCORE = 94;
+export const MATCH_8_USER_SCORE = 98;
 
 export const MATCH_1_CONFIG: MatchConfig = {
   id: 'match1',
@@ -618,7 +634,7 @@ In the Quarterfinal stage, enduring articles prove that depth and readability st
 export const MATCH_7_CONFIG: MatchConfig = {
   id: 'match7',
   label: 'Match 7',
-  bracketSubtitle: 'Semifinal · Editorial Bracket',
+  bracketSubtitle: 'Semifinal · Completed',
   user: COMPETITOR_USER,
   opponent: MATCH_7_OPPONENT,
   opponentArticleTitle: 'Civic Imagination and the Architecture of Public Trust',
@@ -704,6 +720,100 @@ At the Semifinal threshold, great articles demonstrate that rigor and readabilit
   ],
 };
 
+export const ROUND_OF_FAVOUR_CONFIG: MatchConfig = {
+  id: 'match8',
+  label: 'Round of Favour',
+  bracketSubtitle: 'Triple Threat Match · Editorial Bracket',
+  user: COMPETITOR_USER,
+  opponent: MATCH_8_OPPONENT_1,
+  opponentArticleTitle: 'Civic Stewardship in the Era of Algorithmic Publishing',
+  userScore: MATCH_8_USER_SCORE,
+  opponentScore: MATCH_8_OPPONENT_1_SCORE,
+  secondOpponent: {
+    name: MATCH_8_OPPONENT_2,
+    score: MATCH_8_OPPONENT_2_SCORE,
+    articleTitle: 'Open Discourse and the Architecture of Digital Credibility',
+  },
+  sampleTitle: 'Round of Favour: Precision Prose in a Three-Way Editorial Showcase',
+  sampleBody: `When three finalists share a single Triple Threat stage, distinction belongs to the writer who pairs intellectual clarity with unmistakable human voice. Readers today navigate endless feeds of hurried commentary; what endures is journalism anchored in verified reasoning, crisp structure, and deliberate craft.
+
+Commanding wording elevates complex ideas into effortless understanding. By choosing active verbs, balanced clauses, and seamless paragraph transitions, a writer transforms demanding civic and technological topics into prose that carries authority without ever sacrificing warmth or accessibility.
+
+Equally decisive in the Round of Favour is strategic lexical richness. Impressive keywords—such as epistemic integrity, deliberative clarity, civic synthesis, verifiable trust, and editorial poise—anchor central claims in memorable language while keeping every sentence lucid and natural.
+
+Against strong Triple Threat opposition, great writing proves that precision and resonance reinforce one another. When disciplined architecture meets memorable phrasing, an article earns both top critical distinction and lasting reader confidence.`,
+  criteria: [
+    {
+      id: 'wording',
+      title: 'Good Wording & Diction',
+      score: 99,
+      maxScore: 100,
+      label: 'Exemplary Phrasing',
+      summary:
+        'Commanding editorial voice with luminous cadence, crisp active verbs, and seamless transitions across all sections.',
+      highlights: [
+        'Publication-grade phrasing with zero filler clauses',
+        'Rhythmic sentence variety tuned for a Triple Threat showcase',
+        'Effortless transitions linking thesis claims and evidence',
+      ],
+      accentColor: '#1A73E8',
+    },
+    {
+      id: 'keywords',
+      title: 'Impressive Keywords & Vocabulary',
+      score: 98,
+      maxScore: 100,
+      label: 'Exceptional Lexicon',
+      summary:
+        'High-impact domain vocabulary is woven organically into key arguments, achieving rare semantic depth and recall.',
+      highlights: [
+        'Distinctive analytical keywords anchored in clear context',
+        'Rich lexical diversity across every supporting paragraph',
+        'Memorable conceptual terms that outperform Triple Threat rivals',
+      ],
+      accentColor: '#34A853',
+    },
+    {
+      id: 'structure',
+      title: 'Structure & Coherence',
+      score: 98,
+      maxScore: 100,
+      label: 'Masterful Arc',
+      summary:
+        'Disciplined three-act structure moves smoothly from a compelling opening premise through structured proof to a decisive synthesis.',
+      highlights: [
+        'Immediate thesis clarity in the opening paragraph',
+        'Balanced, purposeful paragraph progression',
+        'Resonant conclusion tying every thematic thread together',
+      ],
+      accentColor: '#FBBC05',
+    },
+    {
+      id: 'engagement',
+      title: 'Reader Clarity & Impact',
+      score: 97,
+      maxScore: 100,
+      label: 'Outstanding Impact',
+      summary:
+        'Unites analytical authority with effortless readability, securing first place in the three-way Round of Favour matchup.',
+      highlights: [
+        'Sustained reader momentum from opening line to finish',
+        'Clear, memorable central takeaway with strong editorial poise',
+        'Highest Triple Threat clarity rating at 98% overall',
+      ],
+      accentColor: '#EA4335',
+    },
+  ],
+  curatedKeywords: [
+    'Epistemic integrity',
+    'Deliberative clarity',
+    'Civic synthesis',
+    'Verifiable trust',
+    'Editorial poise',
+    'Triple Threat distinction',
+  ],
+};
+
 export const RUBRIC_BANDS = [
   {
     band: '90% – 100%',
@@ -729,23 +839,32 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
   {
     rank: 1,
     competitor: COMPETITOR_USER,
-    match: 'Match 7 (SF)',
-    articleTitle: 'Current Match 7 Submission',
-    score: `${MATCH_7_USER_SCORE}%`,
-    status: 'Winner · Match 7',
-    isMatch7User: true,
+    match: 'Round of Favour',
+    articleTitle: 'Current Round of Favour Submission',
+    score: `${MATCH_8_USER_SCORE}%`,
+    status: 'Winner · Round of Favour',
+    isMatch8User: true,
   },
   {
     rank: 2,
-    competitor: MATCH_7_OPPONENT,
-    match: 'Match 7 (SF)',
-    articleTitle: MATCH_7_CONFIG.opponentArticleTitle,
-    score: `${MATCH_7_OPPONENT_SCORE}%`,
-    status: 'Completed Entry',
-    isMatch7Opponent: true,
+    competitor: MATCH_8_OPPONENT_1,
+    match: 'Round of Favour',
+    articleTitle: ROUND_OF_FAVOUR_CONFIG.opponentArticleTitle,
+    score: `${MATCH_8_OPPONENT_1_SCORE}%`,
+    status: '2nd · Triple Threat',
+    isMatch8Opponent1: true,
   },
   {
     rank: 3,
+    competitor: MATCH_8_OPPONENT_2,
+    match: 'Round of Favour',
+    articleTitle: ROUND_OF_FAVOUR_CONFIG.secondOpponent?.articleTitle || '',
+    score: `${MATCH_8_OPPONENT_2_SCORE}%`,
+    status: '3rd · Triple Threat',
+    isMatch8Opponent2: true,
+  },
+  {
+    rank: 4,
     competitor: COMPETITOR_USER,
     match: 'Match 5',
     articleTitle: MATCH_5_CONFIG.sampleTitle,
@@ -754,7 +873,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch5User: true,
   },
   {
-    rank: 4,
+    rank: 5,
     competitor: COMPETITOR_USER,
     match: 'Match 3',
     articleTitle: MATCH_3_CONFIG.sampleTitle,
@@ -763,7 +882,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch3User: true,
   },
   {
-    rank: 5,
+    rank: 6,
     competitor: MATCH_3_OPPONENT,
     match: 'Match 3',
     articleTitle: MATCH_3_CONFIG.opponentArticleTitle,
@@ -771,7 +890,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 6,
+    rank: 7,
     competitor: COMPETITOR_USER,
     match: 'Match 6 (QF)',
     articleTitle: MATCH_6_CONFIG.sampleTitle,
@@ -780,7 +899,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch6User: true,
   },
   {
-    rank: 7,
+    rank: 8,
     competitor: COMPETITOR_USER,
     match: 'Match 4',
     articleTitle: MATCH_4_CONFIG.sampleTitle,
@@ -789,7 +908,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch4User: true,
   },
   {
-    rank: 8,
+    rank: 9,
     competitor: MATCH_5_OPPONENT,
     match: 'Match 5',
     articleTitle: MATCH_5_CONFIG.opponentArticleTitle,
@@ -797,7 +916,16 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 9,
+    rank: 10,
+    competitor: COMPETITOR_USER,
+    match: 'Match 7 (SF)',
+    articleTitle: MATCH_7_CONFIG.sampleTitle,
+    score: `${MATCH_7_USER_SCORE}%`,
+    status: 'Winner · Match 7',
+    isMatch7User: true,
+  },
+  {
+    rank: 11,
     competitor: COMPETITOR_USER,
     match: 'Match 1',
     articleTitle: MATCH_1_CONFIG.sampleTitle,
@@ -806,7 +934,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch1User: true,
   },
   {
-    rank: 10,
+    rank: 12,
     competitor: COMPETITOR_USER,
     match: 'Match 2',
     articleTitle: MATCH_2_CONFIG.sampleTitle,
@@ -815,7 +943,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch2User: true,
   },
   {
-    rank: 11,
+    rank: 13,
     competitor: MATCH_6_OPPONENT,
     match: 'Match 6 (QF)',
     articleTitle: MATCH_6_CONFIG.opponentArticleTitle,
@@ -824,7 +952,16 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch6Opponent: true,
   },
   {
-    rank: 12,
+    rank: 14,
+    competitor: MATCH_7_OPPONENT,
+    match: 'Match 7 (SF)',
+    articleTitle: MATCH_7_CONFIG.opponentArticleTitle,
+    score: `${MATCH_7_OPPONENT_SCORE}%`,
+    status: 'Completed Entry',
+    isMatch7Opponent: true,
+  },
+  {
+    rank: 15,
     competitor: MATCH_2_OPPONENT,
     match: 'Match 2',
     articleTitle: MATCH_2_CONFIG.opponentArticleTitle,
@@ -832,7 +969,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 13,
+    rank: 16,
     competitor: MATCH_4_OPPONENT,
     match: 'Match 4',
     articleTitle: MATCH_4_CONFIG.opponentArticleTitle,
@@ -840,7 +977,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 14,
+    rank: 17,
     competitor: MATCH_1_OPPONENT,
     match: 'Match 1',
     articleTitle: MATCH_1_CONFIG.opponentArticleTitle,
