@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Award, CheckCircle2, Clock, Download, Sparkles, Trophy } from 'lucide-react';
+import { Award, CheckCircle2, Clock, Download, Mail, Sparkles, Trophy } from 'lucide-react';
 import {
   analyzeArticleText,
   MATCH_1_OPPONENT,
@@ -24,6 +24,11 @@ import {
   MATCH_7_OPPONENT,
   MATCH_7_OPPONENT_SCORE,
   MATCH_7_USER_SCORE,
+  MATCH_8_OPPONENT_1,
+  MATCH_8_OPPONENT_1_SCORE,
+  MATCH_8_OPPONENT_2,
+  MATCH_8_OPPONENT_2_SCORE,
+  MATCH_8_USER_SCORE,
   MatchConfig,
 } from '../data/competitionData';
 
@@ -43,6 +48,8 @@ interface ScoreResultPanelProps {
   body: string;
   submittedAt: string;
   onViewStandings: () => void;
+  nextRoundLabel?: string;
+  onProceedNextRound?: () => void;
 }
 
 function formatCountdown(totalSeconds: number): string {
@@ -99,10 +106,13 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
   body,
   submittedAt,
   onViewStandings,
+  nextRoundLabel,
+  onProceedNextRound,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const stats = analyzeArticleText(body);
   const displayTitle = title.trim() || match.sampleTitle;
+  const outcome = match.outcomeType ?? 'win';
 
   const detectedKeywords =
     stats.extractedKeywords.length >= 3 ? stats.extractedKeywords : match.curatedKeywords;
@@ -144,8 +154,12 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
       stage === 'completed'
         ? match.secondOpponent
           ? `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) & ${match.secondOpponent.name} (${match.secondOpponent.score}%) — ${match.user} Wins ${match.label}!`
-          : `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) — ${match.user} Wins ${match.label}!`
-        : `Match Outcome: Opponent scores & ${match.label} winning message pending (${formatCountdown(remainingSeconds)} remaining)`;
+          : outcome === 'loss'
+            ? `Match Outcome: ${match.opponent} (${match.opponentScore}%) wins ${match.label} over ${match.user} (${match.userScore}%).`
+            : outcome === 'draw'
+              ? `Match Outcome: ${match.user} (${match.userScore}%) and ${match.opponent} (${match.opponentScore}%) — Match Draw (Updates will be given through mail).`
+              : `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) — ${match.user} Wins ${match.label}!`
+        : `Match Outcome: Opponent score & ${match.label} result pending (${formatCountdown(remainingSeconds)} remaining)`;
 
     const reportLines = [
       'GOOGLE ARTICLE WRITING COMPETITION — OFFICIAL SCORE REPORT',
@@ -158,6 +172,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
       `Match 5 Record: ${match.user} (${MATCH_5_USER_SCORE}%) vs ${MATCH_5_OPPONENT} (${MATCH_5_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 6 Record: ${match.user} (${MATCH_6_USER_SCORE}%) vs ${MATCH_6_OPPONENT} (${MATCH_6_OPPONENT_SCORE}%) — Winner: ${match.user}`,
       `Match 7 Record: ${match.user} (${MATCH_7_USER_SCORE}%) vs ${MATCH_7_OPPONENT} (${MATCH_7_OPPONENT_SCORE}%) — Winner: ${match.user}`,
+      `Round of Favour Record: ${match.user} (${MATCH_8_USER_SCORE}%) vs ${MATCH_8_OPPONENT_1} (${MATCH_8_OPPONENT_1_SCORE}%) & ${MATCH_8_OPPONENT_2} (${MATCH_8_OPPONENT_2_SCORE}%) — Winner: ${match.user}`,
       `Competitor: ${match.user}`,
       `Article Title: ${displayTitle}`,
       `Submitted At: ${submittedAt}`,
@@ -278,49 +293,102 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
           >
             <div
               className={`rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                match.id === 'match8' || match.id === 'match7'
-                  ? 'border-[#A8DAB5] bg-[linear-gradient(135deg,#E6F4EA_0%,#FEF7E0_100%)] shadow-[0_4px_18px_rgba(19,115,51,0.08)]'
-                  : 'border-[#CEEAD6] bg-[#E6F4EA]'
+                outcome === 'loss'
+                  ? 'border-[#FDE293] bg-[#FEF7E0]'
+                  : outcome === 'draw'
+                    ? 'border-[#AECBFA] bg-[#F8FBFF]'
+                    : match.id.startsWith('grandfinal_') || match.id === 'match8' || match.id === 'match7'
+                      ? 'border-[#A8DAB5] bg-[linear-gradient(135deg,#E6F4EA_0%,#FEF7E0_100%)] shadow-[0_4px_18px_rgba(19,115,51,0.08)]'
+                      : 'border-[#CEEAD6] bg-[#E6F4EA]'
               }`}
             >
               <div className="flex items-start sm:items-center gap-4">
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${
-                    match.id === 'match8' || match.id === 'match7' ? 'bg-[#137333]' : 'bg-[#34A853]'
+                    outcome === 'loss'
+                      ? 'bg-[#B06000]'
+                      : outcome === 'draw'
+                        ? 'bg-[#1A73E8]'
+                        : match.id.startsWith('grandfinal_') || match.id === 'match8' || match.id === 'match7'
+                          ? 'bg-[#137333]'
+                          : 'bg-[#34A853]'
                   }`}
                 >
-                  <Trophy className="h-5 w-5" aria-hidden="true" />
+                  {outcome === 'draw' ? (
+                    <Mail className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <Trophy className="h-5 w-5" aria-hidden="true" />
+                  )}
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#137333]">
-                    {match.id === 'match8'
-                      ? 'Official Round of Favour Triple Threat Winning Announcement'
-                      : match.id === 'match7'
-                        ? 'Official Semifinal Winning Announcement — Advances to Final'
-                        : `Official ${match.label} Winning Announcement`}
+                  <div
+                    className={`text-xs font-semibold ${
+                      outcome === 'loss'
+                        ? 'text-[#B06000]'
+                        : outcome === 'draw'
+                          ? 'text-[#1A73E8]'
+                          : 'text-[#137333]'
+                    }`}
+                  >
+                    {outcome === 'loss'
+                      ? `Official ${match.label} Result`
+                      : outcome === 'draw'
+                        ? `Official ${match.label} Result · Match Draw`
+                        : match.id === 'match8'
+                          ? 'Official Round of Favour Triple Threat Winning Announcement'
+                          : match.id === 'match7'
+                            ? 'Official Semifinal Winning Announcement — Advances to Final'
+                            : `Official ${match.label} Winning Announcement`}
                   </div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-[#202124] tracking-tight">
-                    Congratulations, {match.user}! You Won {match.label} ({match.userScore}% vs{' '}
-                    {match.opponentScore}%
-                    {match.secondOpponent ? ` vs ${match.secondOpponent.score}%` : ''})
+                    {outcome === 'loss'
+                      ? `${match.opponent} Wins ${match.label} (${match.opponentScore}% vs ${match.userScore}%)`
+                      : outcome === 'draw'
+                        ? `${match.label} Tied — Match Draw (${match.userScore}% vs ${match.opponentScore}%)`
+                        : `Congratulations, ${match.user}! You Won ${match.label} (${match.userScore}% vs ${match.opponentScore}%${
+                            match.secondOpponent ? ` vs ${match.secondOpponent.score}%` : ''
+                          })`}
                   </h3>
                   <p className="mt-1 text-sm text-[#3C4043]">
-                    {match.secondOpponent
-                      ? `${match.user} defeated ${match.opponent} (${match.opponentScore}%) and ${match.secondOpponent.name} (${match.secondOpponent.score}%) in the Triple Threat Match with superior wording and impressive keyword depth.`
-                      : `${match.user} defeated ${match.opponent} by a +${
-                          match.userScore - match.opponentScore
-                        }% margin with superior wording and impressive keyword depth.`}
+                    {outcome === 'loss'
+                      ? `${match.opponent} edged ${match.label} by ${
+                          match.opponentScore - match.userScore
+                        }%. Ayesha Khan scored ${match.userScore}% (Good Article) and advances to Round 2.`
+                      : outcome === 'draw'
+                        ? `Both ${match.user} and ${match.opponent} scored ${match.userScore}% in Round 3. Grand Final tied 1–1 (1 Draw) — updates will be given through mail.`
+                        : match.secondOpponent
+                          ? `${match.user} defeated ${match.opponent} (${match.opponentScore}%) and ${match.secondOpponent.name} (${match.secondOpponent.score}%) in the Triple Threat Match with superior wording and impressive keyword depth.`
+                          : `${match.user} defeated ${match.opponent} by a +${
+                              match.userScore - match.opponentScore
+                            }% margin with superior wording and impressive keyword depth.`}
                   </p>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={onViewStandings}
-                className="rounded-md bg-[#137333] px-4 py-2 text-sm font-medium text-white hover:bg-[#0D652D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137333]"
-              >
-                View Standings
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {onProceedNextRound && nextRoundLabel && (
+                  <button
+                    type="button"
+                    onClick={onProceedNextRound}
+                    className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8]"
+                  >
+                    {nextRoundLabel}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onViewStandings}
+                  className={`rounded-md px-4 py-2 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                    outcome === 'loss'
+                      ? 'bg-[#B06000] hover:bg-[#8F4E00] focus-visible:ring-[#B06000]'
+                      : outcome === 'draw'
+                        ? 'bg-[#202124] hover:bg-[#3C4043] focus-visible:ring-[#202124]'
+                        : 'bg-[#137333] hover:bg-[#0D652D] focus-visible:ring-[#137333]'
+                  }`}
+                >
+                  View Standings
+                </button>
+              </div>
             </div>
           </motion.div>
         )}
@@ -448,7 +516,11 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 <span className="font-semibold text-[#202124]">{match.user}</span>
                 <span className="font-mono font-semibold text-[#137333] tabular-nums">
                   {stage === 'completed'
-                    ? `${animatedUserScore}% · Winner`
+                    ? outcome === 'win'
+                      ? `${animatedUserScore}% · Winner`
+                      : outcome === 'draw'
+                        ? `${animatedUserScore}% · Draw`
+                        : `${animatedUserScore}% · 2nd`
                     : `${animatedUserScore}% · Evaluated`}
                 </span>
               </div>
@@ -481,7 +553,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 <p className="mt-2 text-xs text-[#5F6368]">
                   {match.secondOpponent
                     ? `Reviewing ${match.opponent}\u2019s percentage before evaluating ${match.secondOpponent.name}.`
-                    : `Reviewing ${match.opponent}\u2019s percentage and preparing the official ${match.label} winning message.`}
+                    : `Reviewing ${match.opponent}\u2019s percentage and preparing the official ${match.label} result.`}
                 </p>
               </div>
             ) : (
@@ -493,12 +565,22 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[#3C4043]">{match.opponent}</span>
-                  <span className="font-mono font-medium text-[#5F6368] tabular-nums">
+                  <span
+                    className={`font-mono font-medium tabular-nums ${
+                      stage === 'completed' && outcome === 'loss'
+                        ? 'text-[#B06000] font-semibold'
+                        : 'text-[#5F6368]'
+                    }`}
+                  >
                     {animatedOpponentScore}% ·{' '}
                     {stage === 'completed'
                       ? match.secondOpponent
                         ? '2nd'
-                        : 'Opponent'
+                        : outcome === 'loss'
+                          ? 'Winner'
+                          : outcome === 'draw'
+                            ? 'Draw'
+                            : 'Opponent'
                       : 'Evaluated'}
                   </span>
                 </div>
@@ -582,6 +664,22 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
           </div>
 
           {/* Previous Matches Reference Strip */}
+          {match.id.startsWith('grandfinal_') && (
+            <div className="mt-4 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6368]">
+              <span>
+                <span className="font-semibold text-[#202124]">Last Matches:</span>{' '}
+                M1 ({MATCH_1_USER_SCORE}% vs {MATCH_1_OPPONENT_SCORE}%) · M2 ({MATCH_2_USER_SCORE}
+                % vs {MATCH_2_OPPONENT_SCORE}%) · M3 ({MATCH_3_USER_SCORE}% vs{' '}
+                {MATCH_3_OPPONENT_SCORE}%) · M4 ({MATCH_4_USER_SCORE}% vs {MATCH_4_OPPONENT_SCORE}
+                %) · M5 ({MATCH_5_USER_SCORE}% vs {MATCH_5_OPPONENT_SCORE}%) · M6 QF (
+                {MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT_SCORE}%) · M7 SF ({MATCH_7_USER_SCORE}%
+                vs {MATCH_7_OPPONENT_SCORE}%) · Round of Favour ({MATCH_8_USER_SCORE}% vs{' '}
+                {MATCH_8_OPPONENT_1_SCORE}% &amp; {MATCH_8_OPPONENT_2_SCORE}%)
+              </span>
+              <span className="font-medium text-[#137333]">8–0 Prior Record · {match.user}</span>
+            </div>
+          )}
+
           {match.id === 'match8' && (
             <div className="mt-4 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6368]">
               <span>

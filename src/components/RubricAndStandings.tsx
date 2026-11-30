@@ -1,6 +1,13 @@
 import React from 'react';
 import {
   COMPETITOR_USER,
+  GRAND_FINAL_OPPONENT,
+  GRAND_FINAL_R1_OPPONENT_SCORE,
+  GRAND_FINAL_R1_USER_SCORE,
+  GRAND_FINAL_R2_OPPONENT_SCORE,
+  GRAND_FINAL_R2_USER_SCORE,
+  GRAND_FINAL_R3_OPPONENT_SCORE,
+  GRAND_FINAL_R3_USER_SCORE,
   MATCH_1_OPPONENT,
   MATCH_1_OPPONENT_SCORE,
   MATCH_1_USER_SCORE,
@@ -23,7 +30,9 @@ import {
   MATCH_7_OPPONENT_SCORE,
   MATCH_7_USER_SCORE,
   MATCH_8_OPPONENT_1,
+  MATCH_8_OPPONENT_1_SCORE,
   MATCH_8_OPPONENT_2,
+  MATCH_8_OPPONENT_2_SCORE,
   MATCH_8_USER_SCORE,
   MATCH_STANDINGS,
   RUBRIC_BANDS,
@@ -52,7 +61,7 @@ export const RubricPanel: React.FC<RubricPanelProps> = ({ onBackToMatch }) => {
             onClick={onBackToMatch}
             className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8]"
           >
-            Back to Round of Favour
+            Back to Grand Final
           </button>
         </div>
 
@@ -80,14 +89,26 @@ export const RubricPanel: React.FC<RubricPanelProps> = ({ onBackToMatch }) => {
 };
 
 interface StandingsPanelProps {
-  match8Stage: EvaluationStage;
-  match8ArticleTitle: string;
+  grandFinalStages: Record<1 | 2 | 3, EvaluationStage>;
+  grandFinalTitles: Record<1 | 2 | 3, string>;
   onBackToMatch: () => void;
 }
 
+const GRAND_FINAL_USER_SCORES: Record<1 | 2 | 3, number> = {
+  1: GRAND_FINAL_R1_USER_SCORE,
+  2: GRAND_FINAL_R2_USER_SCORE,
+  3: GRAND_FINAL_R3_USER_SCORE,
+};
+
+const GRAND_FINAL_OPPONENT_SCORES: Record<1 | 2 | 3, number> = {
+  1: GRAND_FINAL_R1_OPPONENT_SCORE,
+  2: GRAND_FINAL_R2_OPPONENT_SCORE,
+  3: GRAND_FINAL_R3_OPPONENT_SCORE,
+};
+
 export const StandingsPanel: React.FC<StandingsPanelProps> = ({
-  match8Stage,
-  match8ArticleTitle,
+  grandFinalStages,
+  grandFinalTitles,
   onBackToMatch,
 }) => {
   return (
@@ -96,7 +117,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F1F3F4] pb-5">
           <div>
             <h2 className="font-display text-2xl font-bold text-[#202124] tracking-tight">
-              Competition Standings — Matches 1 to 7 &amp; Round of Favour (Triple Threat)
+              Competition Standings — Matches 1 to 8 &amp; Grand Final (3 Rounds)
             </h2>
             <p className="mt-1 text-sm text-[#5F6368]">
               M1 ({MATCH_1_USER_SCORE}% vs {MATCH_1_OPPONENT} {MATCH_1_OPPONENT_SCORE}%), M2 (
@@ -105,8 +126,10 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
               {MATCH_4_USER_SCORE}% vs {MATCH_4_OPPONENT} {MATCH_4_OPPONENT_SCORE}%), M5 (
               {MATCH_5_USER_SCORE}% vs {MATCH_5_OPPONENT} {MATCH_5_OPPONENT_SCORE}%), M6 QF (
               {MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT} {MATCH_6_OPPONENT_SCORE}%), M7 SF (
-              {MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT} {MATCH_7_OPPONENT_SCORE}%), and Round of
-              Favour ({COMPETITOR_USER} vs {MATCH_8_OPPONENT_1} vs {MATCH_8_OPPONENT_2}).
+              {MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT} {MATCH_7_OPPONENT_SCORE}%), Round of Favour
+              ({MATCH_8_USER_SCORE}% vs {MATCH_8_OPPONENT_1} {MATCH_8_OPPONENT_1_SCORE}% &amp;{' '}
+              {MATCH_8_OPPONENT_2} {MATCH_8_OPPONENT_2_SCORE}%), and Grand Final (3 Rounds:{' '}
+              {COMPETITOR_USER} vs {GRAND_FINAL_OPPONENT}).
             </p>
           </div>
           <button
@@ -114,7 +137,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
             onClick={onBackToMatch}
             className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8]"
           >
-            Back to Round of Favour
+            Back to Grand Final
           </button>
         </div>
 
@@ -139,81 +162,85 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                   Boolean(row.isMatch4User) ||
                   Boolean(row.isMatch5User) ||
                   Boolean(row.isMatch6User) ||
-                  Boolean(row.isMatch7User);
-                const isMatch8User = Boolean(row.isMatch8User);
-                const isMatch8Opponent1 = Boolean(row.isMatch8Opponent1);
-                const isMatch8Opponent2 = Boolean(row.isMatch8Opponent2);
+                  Boolean(row.isMatch7User) ||
+                  Boolean(row.isMatch8User);
+                const isGrandFinalUser = Boolean(row.isGrandFinalUser) && Boolean(row.grandFinalRound);
+                const isGrandFinalOpponent =
+                  Boolean(row.isGrandFinalOpponent) && Boolean(row.grandFinalRound);
 
                 let resolvedTitle = row.articleTitle;
                 let resolvedScore = row.score;
                 let resolvedStatus = row.status;
+                let highlightWinner = isPreviousUserWin;
+                let highlightDraw = false;
+                let highlightOpponentWin = false;
 
-                if (isMatch8User) {
+                if (isGrandFinalUser && row.grandFinalRound) {
+                  const roundNum = row.grandFinalRound;
+                  const stage = grandFinalStages[roundNum];
+                  const customTitle = grandFinalTitles[roundNum]?.trim();
+                  const userScore = GRAND_FINAL_USER_SCORES[roundNum];
+
                   resolvedTitle =
-                    match8ArticleTitle.trim() ||
-                    (match8Stage !== 'idle'
-                      ? 'Submitted Round of Favour Entry'
-                      : 'Awaiting Submission');
-                  if (match8Stage === 'idle') {
+                    customTitle ||
+                    (stage !== 'idle'
+                      ? `Submitted Grand Final Round ${roundNum} Entry`
+                      : `Awaiting Round ${roundNum} Submission`);
+
+                  if (stage === 'idle') {
                     resolvedScore = 'Pending';
-                    resolvedStatus = 'Ready to Submit';
-                  } else if (match8Stage === 'evaluating_user') {
+                    resolvedStatus =
+                      roundNum === 1 || grandFinalStages[(roundNum - 1) as 1 | 2] === 'completed'
+                        ? `Ready · Round ${roundNum}`
+                        : `Locked · After Round ${roundNum - 1}`;
+                  } else if (stage === 'evaluating_user') {
                     resolvedScore = 'Evaluating...';
                     resolvedStatus = 'Review in Progress';
                   } else if (
-                    match8Stage === 'evaluating_opponent' ||
-                    match8Stage === 'evaluating_second_opponent'
+                    stage === 'evaluating_opponent' ||
+                    stage === 'evaluating_second_opponent'
                   ) {
-                    resolvedScore = `${MATCH_8_USER_SCORE}%`;
+                    resolvedScore = `${userScore}%`;
                     resolvedStatus = 'Evaluated';
                   } else {
-                    resolvedScore = `${MATCH_8_USER_SCORE}%`;
-                    resolvedStatus = 'Winner · Round of Favour';
+                    resolvedScore = `${userScore}%`;
+                    resolvedStatus = row.status;
+                    if (roundNum === 2) highlightWinner = true;
+                    if (roundNum === 3) highlightDraw = true;
                   }
-                } else if (isMatch8Opponent1) {
-                  if (match8Stage === 'idle') {
+                } else if (isGrandFinalOpponent && row.grandFinalRound) {
+                  const roundNum = row.grandFinalRound;
+                  const stage = grandFinalStages[roundNum];
+                  const oppScore = GRAND_FINAL_OPPONENT_SCORES[roundNum];
+
+                  if (stage === 'idle') {
                     resolvedScore = 'Pending';
-                    resolvedStatus = 'Awaiting Round of Favour';
-                  } else if (
-                    match8Stage === 'evaluating_user' ||
-                    match8Stage === 'evaluating_opponent'
-                  ) {
+                    resolvedStatus = `Awaiting Round ${roundNum}`;
+                  } else if (stage === 'evaluating_user' || stage === 'evaluating_opponent') {
                     resolvedScore = 'Evaluating...';
                     resolvedStatus = 'Review in Progress';
                   } else {
-                    resolvedScore = row.score;
+                    resolvedScore = `${oppScore}%`;
                     resolvedStatus = row.status;
-                  }
-                } else if (isMatch8Opponent2) {
-                  if (match8Stage === 'idle') {
-                    resolvedScore = 'Pending';
-                    resolvedStatus = 'Awaiting Round of Favour';
-                  } else if (
-                    match8Stage === 'evaluating_user' ||
-                    match8Stage === 'evaluating_opponent'
-                  ) {
-                    resolvedScore = 'Queued';
-                    resolvedStatus = 'After Peter Bind';
-                  } else if (match8Stage === 'evaluating_second_opponent') {
-                    resolvedScore = 'Evaluating...';
-                    resolvedStatus = 'Review in Progress';
-                  } else {
-                    resolvedScore = row.score;
-                    resolvedStatus = row.status;
+                    if (roundNum === 1) highlightOpponentWin = true;
+                    if (roundNum === 3) highlightDraw = true;
                   }
                 }
 
-                const highlightWinner =
-                  isPreviousUserWin ||
-                  (isMatch8User &&
-                    (match8Stage === 'evaluating_opponent' ||
-                      match8Stage === 'evaluating_second_opponent' ||
-                      match8Stage === 'completed'));
+                const statusClass = highlightWinner
+                  ? 'text-[#137333]'
+                  : highlightDraw
+                    ? 'text-[#1A73E8]'
+                    : highlightOpponentWin
+                      ? 'text-[#B06000]'
+                      : 'text-[#5F6368]';
 
                 return (
                   <tr
                     key={`${row.match}-${row.competitor}`}
-                    className={isPreviousUserWin || isMatch8User ? 'bg-[#F8FBFF]' : 'bg-white'}
+                    className={
+                      isPreviousUserWin || isGrandFinalUser ? 'bg-[#F8FBFF]' : 'bg-white'
+                    }
                   >
                     <td className="py-3.5 pr-4 font-mono text-[#5F6368] tabular-nums">
                       #{row.rank}
@@ -228,11 +255,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                     <td className="py-3.5 pr-4 text-right font-mono font-semibold text-[#202124] tabular-nums whitespace-nowrap">
                       {resolvedScore}
                     </td>
-                    <td
-                      className={`py-3.5 pl-4 text-xs font-medium whitespace-nowrap ${
-                        highlightWinner ? 'text-[#137333]' : 'text-[#5F6368]'
-                      }`}
-                    >
+                    <td className={`py-3.5 pl-4 text-xs font-medium whitespace-nowrap ${statusClass}`}>
                       {resolvedStatus}
                     </td>
                   </tr>
@@ -245,3 +268,4 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
     </section>
   );
 };
+

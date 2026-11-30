@@ -88,9 +88,11 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
                 id="paste-section-heading"
                 className="font-display text-base font-semibold text-[#202124] truncate"
               >
-                {match.secondOpponent
-                  ? `${match.label} Triple Threat Workspace`
-                  : `${match.label} Editorial Workspace`}
+                {match.roundNumber
+                  ? `${match.label} of 3 Workspace`
+                  : match.secondOpponent
+                    ? `${match.label} Triple Threat Workspace`
+                    : `${match.label} Editorial Workspace`}
               </h2>
               <p className="text-xs text-[#5F6368] truncate">
                 Writer: <span className="font-medium text-[#202124]">{match.user}</span>

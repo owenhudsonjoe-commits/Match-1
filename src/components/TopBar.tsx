@@ -1,18 +1,18 @@
 import React from 'react';
 
-export type ActiveTab = 'match8' | 'history' | 'rubric' | 'standings';
+export type ActiveTab = 'grandfinal' | 'history' | 'rubric' | 'standings';
 
 interface TopBarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
-  hasSubmittedMatch8: boolean;
+  hasSubmittedActiveRound: boolean;
   onFocusEditor: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   activeTab,
   onSelectTab,
-  hasSubmittedMatch8,
+  hasSubmittedActiveRound,
   onFocusEditor,
 }) => {
   return (
@@ -25,7 +25,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
-          onClick={() => onSelectTab('match8')}
+          onClick={() => onSelectTab('grandfinal')}
           className="font-display text-lg font-semibold tracking-tight text-[#202124] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2 rounded-sm"
         >
           <span className="text-[#4285F4]">G</span>
@@ -44,14 +44,14 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <button
             type="button"
-            onClick={() => onSelectTab('match8')}
+            onClick={() => onSelectTab('grandfinal')}
             className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2 ${
-              activeTab === 'match8'
+              activeTab === 'grandfinal'
                 ? 'border-[#1A73E8] text-[#1A73E8]'
                 : 'border-transparent text-[#5F6368] hover:text-[#202124]'
             }`}
           >
-            Round of Favour
+            Grand Final
           </button>
           <button
             type="button"
@@ -90,7 +90,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {/* Zone 3: Single Primary Action */}
         <div className="flex items-center shrink-0">
-          {hasSubmittedMatch8 ? (
+          {hasSubmittedActiveRound ? (
             <button
               type="button"
               onClick={() => onSelectTab('standings')}
@@ -102,7 +102,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={() => {
-                onSelectTab('match8');
+                onSelectTab('grandfinal');
                 onFocusEditor();
               }}
               className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2"
@@ -117,12 +117,12 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#F1F3F4] px-6 py-2.5 text-sm font-medium">
         <button
           type="button"
-          onClick={() => onSelectTab('match8')}
+          onClick={() => onSelectTab('grandfinal')}
           className={`whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'match8' ? 'text-[#1A73E8]' : 'text-[#5F6368]'
+            activeTab === 'grandfinal' ? 'text-[#1A73E8]' : 'text-[#5F6368]'
           }`}
         >
-          Round of Favour
+          Grand Final
         </button>
         <button
           type="button"

@@ -22,6 +22,11 @@ import {
   MATCH_7_OPPONENT,
   MATCH_7_OPPONENT_SCORE,
   MATCH_7_USER_SCORE,
+  MATCH_8_OPPONENT_1,
+  MATCH_8_OPPONENT_1_SCORE,
+  MATCH_8_OPPONENT_2,
+  MATCH_8_OPPONENT_2_SCORE,
+  MATCH_8_USER_SCORE,
   MatchConfig,
 } from '../data/competitionData';
 
@@ -33,61 +38,59 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
   const previousMatches = [
     {
       label: 'Match 1 · R16',
-      userScore: MATCH_1_USER_SCORE,
-      opponent: MATCH_1_OPPONENT,
-      opponentScore: MATCH_1_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_1_USER_SCORE}%`,
+      opponentSummary: `${MATCH_1_OPPONENT} ${MATCH_1_OPPONENT_SCORE}%`,
     },
     {
       label: 'Match 2 · R16',
-      userScore: MATCH_2_USER_SCORE,
-      opponent: MATCH_2_OPPONENT,
-      opponentScore: MATCH_2_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_2_USER_SCORE}%`,
+      opponentSummary: `${MATCH_2_OPPONENT} ${MATCH_2_OPPONENT_SCORE}%`,
     },
     {
       label: 'Match 3 · R16',
-      userScore: MATCH_3_USER_SCORE,
-      opponent: MATCH_3_OPPONENT,
-      opponentScore: MATCH_3_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_3_USER_SCORE}%`,
+      opponentSummary: `${MATCH_3_OPPONENT} ${MATCH_3_OPPONENT_SCORE}%`,
     },
     {
       label: 'Match 4 · R16',
-      userScore: MATCH_4_USER_SCORE,
-      opponent: MATCH_4_OPPONENT,
-      opponentScore: MATCH_4_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_4_USER_SCORE}%`,
+      opponentSummary: `${MATCH_4_OPPONENT} ${MATCH_4_OPPONENT_SCORE}%`,
     },
     {
       label: 'Match 5 · R16',
-      userScore: MATCH_5_USER_SCORE,
-      opponent: MATCH_5_OPPONENT,
-      opponentScore: MATCH_5_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_5_USER_SCORE}%`,
+      opponentSummary: `${MATCH_5_OPPONENT} ${MATCH_5_OPPONENT_SCORE}%`,
     },
     {
       label: 'Match 6 · QF',
-      userScore: MATCH_6_USER_SCORE,
-      opponent: MATCH_6_OPPONENT,
-      opponentScore: MATCH_6_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_6_USER_SCORE}%`,
+      opponentSummary: `${MATCH_6_OPPONENT} ${MATCH_6_OPPONENT_SCORE}%`,
     },
     {
       label: 'Match 7 · SF',
-      userScore: MATCH_7_USER_SCORE,
-      opponent: MATCH_7_OPPONENT,
-      opponentScore: MATCH_7_OPPONENT_SCORE,
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_7_USER_SCORE}%`,
+      opponentSummary: `${MATCH_7_OPPONENT} ${MATCH_7_OPPONENT_SCORE}%`,
+    },
+    {
+      label: 'Round of Favour · 3-Way',
+      summary: `${COMPETITOR_USER.split(' ')[0]} ${MATCH_8_USER_SCORE}%`,
+      opponentSummary: `${MATCH_8_OPPONENT_1} ${MATCH_8_OPPONENT_1_SCORE}% · ${MATCH_8_OPPONENT_2} ${MATCH_8_OPPONENT_2_SCORE}%`,
     },
   ];
 
-  const isRoundOfFavourActive = activeMatch.id === 'match8';
+  const isGrandFinalActive = activeMatch.id.startsWith('grandfinal_');
 
   return (
     <section className="pt-8 pb-6 text-center">
       {/* Unboxed Stage Kicker */}
       <div className="mb-2.5 flex items-center justify-center gap-2 text-xs font-medium text-[#5F6368]">
         <span className="font-semibold text-[#B06000]">
-          {isRoundOfFavourActive ? 'Round of Favour' : activeMatch.label}
+          {isGrandFinalActive ? 'Grand Final Stage' : activeMatch.label}
         </span>
         <span aria-hidden="true">·</span>
         <span>
-          {isRoundOfFavourActive
-            ? 'Triple Threat Editorial Showcase'
+          {isGrandFinalActive
+            ? '3-Round Championship Series'
             : activeMatch.bracketSubtitle}
         </span>
       </div>
@@ -115,10 +118,10 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
           <span className="font-semibold text-[#1A73E8]">{activeMatch.label}</span>
           <span aria-hidden="true">·</span>
           <span>{activeMatch.bracketSubtitle}</span>
-          {isRoundOfFavourActive && (
+          {isGrandFinalActive && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="text-[#137333] font-medium">7–0 Unbeaten Run</span>
+              <span className="text-[#137333] font-medium">8–0 Entering Grand Final</span>
             </>
           )}
         </div>
@@ -138,32 +141,28 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
         </div>
       </div>
 
-      {/* Last Matches Score Ledger (Matches 1–7) */}
+      {/* Last Matches Score Ledger (Matches 1–8) */}
       <div className="mt-3.5 mx-auto max-w-5xl rounded-2xl border border-[#E8EAED] bg-[#F8F9FA]/90 px-4 py-3 text-left">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#E8EAED] text-xs">
           <span className="font-semibold text-[#202124]">
-            Last Matches Score Record (Round of 16, Quarterfinal &amp; Semifinal)
+            Last Matches Score Record (R16, Quarterfinal, Semifinal &amp; Round of Favour)
           </span>
           <span className="font-mono text-[#137333] font-medium tabular-nums">
-            Ayesha Khan · 7 Wins · 0 Losses
+            Ayesha Khan · 8 Wins · 0 Losses
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 text-xs">
           {previousMatches.map((item) => (
             <div
               key={item.label}
               className="flex items-center justify-between gap-2 py-0.5 font-mono tabular-nums"
             >
               <span className="text-[#5F6368] shrink-0">{item.label}</span>
-              <span className="truncate text-right">
-                <span className="font-semibold text-[#137333]">
-                  {COMPETITOR_USER.split(' ')[0]} {item.userScore}%
-                </span>{' '}
+              <span className="truncate text-right" title={`${item.summary} vs ${item.opponentSummary}`}>
+                <span className="font-semibold text-[#137333]">{item.summary}</span>{' '}
                 <span className="text-[#80868B]">vs</span>{' '}
-                <span className="text-[#3C4043]">
-                  {item.opponent} {item.opponentScore}%
-                </span>
+                <span className="text-[#3C4043]">{item.opponentSummary}</span>
               </span>
             </div>
           ))}
