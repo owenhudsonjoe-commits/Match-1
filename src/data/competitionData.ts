@@ -34,9 +34,7 @@ export interface MatchConfig {
     | 'match6'
     | 'match7'
     | 'match8'
-    | 'grandfinal_r1'
-    | 'grandfinal_r2'
-    | 'grandfinal_r3';
+    | 'grandfinal';
   label: string;
   bracketSubtitle: string;
   user: string;
@@ -44,7 +42,6 @@ export interface MatchConfig {
   opponentArticleTitle: string;
   userScore: number;
   opponentScore: number;
-  roundNumber?: 1 | 2 | 3;
   outcomeType?: 'win' | 'loss' | 'draw';
   secondOpponent?: MatchOpponent;
   sampleTitle: string;
@@ -72,7 +69,6 @@ export interface CompetitorStanding {
   isMatch8User?: boolean;
   isMatch8Opponent1?: boolean;
   isMatch8Opponent2?: boolean;
-  grandFinalRound?: 1 | 2 | 3;
   isGrandFinalUser?: boolean;
   isGrandFinalOpponent?: boolean;
 }
@@ -114,12 +110,8 @@ export const MATCH_8_OPPONENT_2_SCORE = 94;
 export const MATCH_8_USER_SCORE = 98;
 
 export const GRAND_FINAL_OPPONENT = 'Sara Sharma';
-export const GRAND_FINAL_R1_USER_SCORE = 97;
-export const GRAND_FINAL_R1_OPPONENT_SCORE = 98;
-export const GRAND_FINAL_R2_USER_SCORE = 99;
-export const GRAND_FINAL_R2_OPPONENT_SCORE = 92;
-export const GRAND_FINAL_R3_USER_SCORE = 95;
-export const GRAND_FINAL_R3_OPPONENT_SCORE = 95;
+export const GRAND_FINAL_USER_SCORE = 99;
+export const GRAND_FINAL_OPPONENT_SCORE = 97;
 
 export const MATCH_1_CONFIG: MatchConfig = {
   id: 'match1',
@@ -838,129 +830,37 @@ Against strong Triple Threat opposition, great writing proves that precision and
   ],
 };
 
-export const GRAND_FINAL_ROUND_1_CONFIG: MatchConfig = {
-  id: 'grandfinal_r1',
-  label: 'Grand Final · Round 1',
-  bracketSubtitle: 'Round 1 of 3 · Championship Series',
+export const GRAND_FINAL_CONFIG: MatchConfig = {
+  id: 'grandfinal',
+  label: 'Grand Final 2026',
+  bracketSubtitle: '1-Round Championship Finale · 2026 Title',
   user: COMPETITOR_USER,
   opponent: GRAND_FINAL_OPPONENT,
   opponentArticleTitle: 'Civic Legibility and the Architecture of Public Trust',
-  userScore: GRAND_FINAL_R1_USER_SCORE,
-  opponentScore: GRAND_FINAL_R1_OPPONENT_SCORE,
-  roundNumber: 1,
-  outcomeType: 'loss',
-  sampleTitle: 'Grand Final Round 1: Clarity as the Cornerstone of Digital Publishing',
-  sampleBody: `Opening the Grand Final requires discipline from the very first sentence. In a digital ecosystem saturated with rapid commentary, enduring journalism distinguishes itself through verifiable insight, balanced phrasing, and respectful clarity toward the reader.
-
-Intentional wording gives complex arguments natural momentum. By pairing active verbs with grounded evidence and crisp transitions, a writer bridges abstract themes and practical human impact without unnecessary clutter.
-
-Strategic vocabulary strengthens both readability and depth. Impressive terms—such as informational stewardship, civic synthesis, semantic precision, and public accountability—anchor key arguments in memorable language while keeping every paragraph accessible.
-
-Even against fierce Grand Final competition, strong writing sets an immediate standard of quality and prepares the stage for the decisive rounds ahead.`,
-  criteria: [
-    {
-      id: 'wording',
-      title: 'Good Wording & Diction',
-      score: 98,
-      maxScore: 100,
-      label: 'Exemplary Phrasing',
-      summary:
-        'Crisp editorial cadence, confident active verbs, and smooth transitions give the Round 1 entry strong authority.',
-      highlights: [
-        'Clean sentence rhythm with zero filler',
-        'Measured, persuasive editorial voice',
-        'Cohesive transitions across opening and middle paragraphs',
-      ],
-      accentColor: '#1A73E8',
-    },
-    {
-      id: 'keywords',
-      title: 'Impressive Keywords & Vocabulary',
-      score: 97,
-      maxScore: 100,
-      label: 'Rich Terminology',
-      summary:
-        'High-impact domain vocabulary is woven naturally into central claims, elevating conceptual clarity.',
-      highlights: [
-        'Strong integration of analytical terminology',
-        'Distinctive lexical variety across paragraphs',
-        'Memorable topical terms aligned with Grand Final criteria',
-      ],
-      accentColor: '#34A853',
-    },
-    {
-      id: 'structure',
-      title: 'Structure & Coherence',
-      score: 97,
-      maxScore: 100,
-      label: 'Cohesive Arc',
-      summary:
-        'Tight three-part organization carries the thesis cleanly from framing hook through proof to conclusion.',
-      highlights: [
-        'Immediate thesis clarity in the lead paragraph',
-        'Logical paragraph ordering and pacing',
-        'Focused concluding insight',
-      ],
-      accentColor: '#FBBC05',
-    },
-    {
-      id: 'engagement',
-      title: 'Reader Clarity & Impact',
-      score: 96,
-      maxScore: 100,
-      label: 'Compelling Read',
-      summary:
-        'Highly readable prose with analytical substance keeps judges engaged throughout Round 1.',
-      highlights: [
-        'High clarity across nuanced arguments',
-        'Strong opening hook and clean closing line',
-        'Distinction-tier Round 1 execution at 97%',
-      ],
-      accentColor: '#EA4335',
-    },
-  ],
-  curatedKeywords: [
-    'Informational stewardship',
-    'Civic synthesis',
-    'Semantic precision',
-    'Public accountability',
-    'Editorial poise',
-    'Verifiable insight',
-  ],
-};
-
-export const GRAND_FINAL_ROUND_2_CONFIG: MatchConfig = {
-  id: 'grandfinal_r2',
-  label: 'Grand Final · Round 2',
-  bracketSubtitle: 'Round 2 of 3 · Championship Series',
-  user: COMPETITOR_USER,
-  opponent: GRAND_FINAL_OPPONENT,
-  opponentArticleTitle: 'Algorithmic Fluency and Modern Editorial Voice',
-  userScore: GRAND_FINAL_R2_USER_SCORE,
-  opponentScore: GRAND_FINAL_R2_OPPONENT_SCORE,
-  roundNumber: 2,
+  userScore: GRAND_FINAL_USER_SCORE,
+  opponentScore: GRAND_FINAL_OPPONENT_SCORE,
   outcomeType: 'win',
-  sampleTitle: 'Grand Final Round 2: Precision Craft and the Power of Measured Prose',
-  sampleBody: `Responding in Round 2 of the Grand Final demands extraordinary precision. Great journalism refuses both empty spectacle and dry abstraction; instead, it distills complex realities into prose that illuminates, persuades, and respects the reader's intelligence.
+  sampleTitle: '2026 Grand Final: Precision Craft and the Voice of Enduring Truth',
+  sampleBody: `At the pinnacle of the 2026 Google Article Writing Competition, championship journalism proves that intellectual rigor and human warmth belong together. In an era overflowing with fleeting commentary, readers seek prose anchored in verified reasoning, disciplined structure, and unmistakable clarity.
 
-Commanding wording gives every paragraph unmistakable momentum. Active verbs, finely tuned clauses, and effortless transitions ensure that every idea builds purposefully on the one before it—creating a seamless narrative arc from opening premise to final synthesis.
+Commanding wording gives every paragraph natural momentum. Active verbs, balanced sentence cadence, and seamless transitions guide the audience smoothly from foundational evidence toward deeper civic understanding—without a single wasted phrase.
 
-Equally decisive is benchmark lexical mastery. Impressive keywords—such as epistemic clarity, deliberative integrity, luminous synthesis, cultural stewardship, and enduring accountability—elevate the essay to championship caliber without ever feeling forced.
+Equally decisive in the Grand Final is extraordinary lexical precision. Impressive keywords—such as epistemic integrity, luminous clarity, civic synthesis, semantic precision, and enduring accountability—anchor central claims in memorable language while keeping every line effortless to read.
 
-In Round 2, disciplined craft and human resonance converge completely—delivering a near-perfect 99% performance that evens the Grand Final series.`,
+With a championship 99% performance against fierce 97% opposition, this Grand Final article defines the gold standard of 2026 editorial craft—securing the title with timeless clarity and authority.`,
   criteria: [
     {
       id: 'wording',
       title: 'Good Wording & Diction',
       score: 99,
       maxScore: 100,
-      label: 'Masterful Phrasing',
+      label: 'Championship Phrasing',
       summary:
-        'Near-flawless editorial prose with luminous rhythm, exact word choice, and effortless transitions.',
+        'Luminous editorial prose with commanding active verbs, exact word choice, and effortless transitions from lead to conclusion.',
       highlights: [
-        'Every clause advances the argument cleanly',
-        'Commanding, publication-ready voice throughout',
-        'Seamless transitions from premise to proof',
+        'Publication-grade phrasing across every paragraph',
+        'Zero filler clauses; crisp, memorable sentence cadence',
+        'Seamless transitions uniting evidence and thesis',
       ],
       accentColor: '#1A73E8',
     },
@@ -971,11 +871,11 @@ In Round 2, disciplined craft and human resonance converge completely—deliveri
       maxScore: 100,
       label: 'Benchmark Lexicon',
       summary:
-        'Distinguished conceptual vocabulary is embedded organically, creating extraordinary semantic depth.',
+        'High-impact domain vocabulary is woven organically into key arguments, achieving extraordinary semantic depth and recall.',
       highlights: [
-        'Standout analytical terminology with natural flow',
-        'Exceptional lexical variety across every section',
-        'Memorable phrasing defining Round 2 excellence',
+        'Distinctive analytical terminology anchored in clear context',
+        'Rich lexical diversity across every body section',
+        'Memorable phrasing setting the 2026 championship benchmark',
       ],
       accentColor: '#34A853',
     },
@@ -986,11 +886,11 @@ In Round 2, disciplined craft and human resonance converge completely—deliveri
       maxScore: 100,
       label: 'Architectural Unity',
       summary:
-        'Masterful three-act essay structure tying lead, supporting evidence, and closing synthesis seamlessly together.',
+        'Masterful three-act essay architecture linking an arresting opening hook, tightly reasoned middle paragraphs, and a decisive final synthesis.',
       highlights: [
-        'Arresting opening thesis with clear stakes',
-        'Balanced, tightly reasoned middle paragraphs',
-        'Resonant conclusion worthy of 99% distinction',
+        'Immediate thesis clarity established in the opening lines',
+        'Balanced, disciplined paragraph pacing and flow',
+        'Resonant closing takeaway worthy of the 2026 Grand Final',
       ],
       accentColor: '#FBBC05',
     },
@@ -999,123 +899,26 @@ In Round 2, disciplined craft and human resonance converge completely—deliveri
       title: 'Reader Clarity & Impact',
       score: 99,
       maxScore: 100,
-      label: 'Championship Standard',
+      label: '2026 Champion Standard',
       summary:
-        'Captivates judges and general readers alike, earning the highest score of the Grand Final at 99%.',
+        'Captivates both general audiences and competition judges with crystal-clear reasoning, emotional resonance, and championship poise.',
       highlights: [
-        'Sustained intellectual momentum start to finish',
-        'Crystal-clear readability paired with depth',
-        'Decisive 7-point Round 2 victory',
+        'Sustained intellectual momentum from opening line to finish',
+        'Highest Grand Final clarity rating at 99% overall',
+        'Secures the 2026 Google Article Competition Championship',
       ],
       accentColor: '#EA4335',
     },
   ],
   curatedKeywords: [
-    'Epistemic clarity',
-    'Deliberative integrity',
-    'Luminous synthesis',
-    'Cultural stewardship',
+    'Epistemic integrity',
+    'Luminous clarity',
+    'Civic synthesis',
+    'Semantic precision',
     'Enduring accountability',
-    'Championship craft',
+    '2026 Championship craft',
   ],
 };
-
-export const GRAND_FINAL_ROUND_3_CONFIG: MatchConfig = {
-  id: 'grandfinal_r3',
-  label: 'Grand Final · Round 3',
-  bracketSubtitle: 'Round 3 of 3 · Decider',
-  user: COMPETITOR_USER,
-  opponent: GRAND_FINAL_OPPONENT,
-  opponentArticleTitle: 'Shared Horizons in Global Public Knowledge',
-  userScore: GRAND_FINAL_R3_USER_SCORE,
-  opponentScore: GRAND_FINAL_R3_OPPONENT_SCORE,
-  roundNumber: 3,
-  outcomeType: 'draw',
-  sampleTitle: 'Grand Final Round 3: Enduring Meaning Beyond the Final Line',
-  sampleBody: `In the concluding round of the Grand Final, great writing steps beyond competition metrics to focus on what lasts: honesty of perspective, clarity of language, and genuine service to the reader.
-
-Thoughtful wording gives the final essay calm authority. Rather than straining for effect, balanced sentences and deliberate transitions guide the audience smoothly through nuanced analysis toward shared understanding.
-
-Carefully chosen keywords—such as intellectual integrity, narrative clarity, civic trust, verifiable context, and lasting resonance—ground the closing argument in durable editorial values.
-
-At the close of Round 3, both finalists deliver evenly matched distinction—culminating in a 95%–95% draw that leaves the championship to be confirmed via official mail updates.`,
-  criteria: [
-    {
-      id: 'wording',
-      title: 'Good Wording & Diction',
-      score: 96,
-      maxScore: 100,
-      label: 'Strong Phrasing',
-      summary:
-        'Calm, authoritative prose with clean active verbs and smooth paragraph transitions.',
-      highlights: [
-        'Balanced sentence cadence throughout Round 3',
-        'Clear, dignified editorial tone',
-        'No filler; steady analytical flow',
-      ],
-      accentColor: '#1A73E8',
-    },
-    {
-      id: 'keywords',
-      title: 'Impressive Keywords & Vocabulary',
-      score: 95,
-      maxScore: 100,
-      label: 'Rich Terminology',
-      summary:
-        'Well-placed domain terms reinforce conceptual weight without interrupting readability.',
-      highlights: [
-        'Natural integration of core editorial keywords',
-        'Consistent lexical precision across paragraphs',
-        'Memorable closing terminology',
-      ],
-      accentColor: '#34A853',
-    },
-    {
-      id: 'structure',
-      title: 'Structure & Coherence',
-      score: 95,
-      maxScore: 100,
-      label: 'Cohesive Arc',
-      summary:
-        'Well-organized progression from clear opening framing through supporting insight to a measured close.',
-      highlights: [
-        'Clear central thesis in the opening paragraph',
-        'Logical flow between supporting points',
-        'Thoughtful closing synthesis',
-      ],
-      accentColor: '#FBBC05',
-    },
-    {
-      id: 'engagement',
-      title: 'Reader Clarity & Impact',
-      score: 94,
-      maxScore: 100,
-      label: 'Engaging Read',
-      summary:
-        'Accessible style and steady persuasive clarity match Sara Sharma evenly at 95% in the final round.',
-      highlights: [
-        'Strong reader clarity from start to finish',
-        'Memorable concluding reflection',
-        'Evenly matched 95%–95% Round 3 draw',
-      ],
-      accentColor: '#EA4335',
-    },
-  ],
-  curatedKeywords: [
-    'Intellectual integrity',
-    'Narrative clarity',
-    'Civic trust',
-    'Verifiable context',
-    'Lasting resonance',
-    'Shared understanding',
-  ],
-};
-
-export const GRAND_FINAL_ROUNDS: MatchConfig[] = [
-  GRAND_FINAL_ROUND_1_CONFIG,
-  GRAND_FINAL_ROUND_2_CONFIG,
-  GRAND_FINAL_ROUND_3_CONFIG,
-];
 
 export const RUBRIC_BANDS = [
   {
@@ -1142,22 +945,19 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
   {
     rank: 1,
     competitor: COMPETITOR_USER,
-    match: 'Grand Final · R2',
-    articleTitle: 'Grand Final Round 2 Submission',
-    score: `${GRAND_FINAL_R2_USER_SCORE}%`,
-    status: 'Winner · GF R2',
-    grandFinalRound: 2,
+    match: 'Grand Final 2026',
+    articleTitle: 'Grand Final 2026 Championship Submission',
+    score: `${GRAND_FINAL_USER_SCORE}%`,
+    status: '2026 Champion · Pakistani Title Winner',
     isGrandFinalUser: true,
   },
   {
     rank: 2,
-    competitor: GRAND_FINAL_OPPONENT,
-    match: 'Grand Final · R1',
-    articleTitle: GRAND_FINAL_ROUND_1_CONFIG.opponentArticleTitle,
-    score: `${GRAND_FINAL_R1_OPPONENT_SCORE}%`,
-    status: 'Winner · GF R1',
-    grandFinalRound: 1,
-    isGrandFinalOpponent: true,
+    competitor: MATCH_5_OPPONENT,
+    match: 'Match 5',
+    articleTitle: MATCH_5_CONFIG.opponentArticleTitle,
+    score: `${MATCH_5_OPPONENT_SCORE}%`,
+    status: 'Completed Entry',
   },
   {
     rank: 3,
@@ -1170,33 +970,30 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
   },
   {
     rank: 4,
-    competitor: COMPETITOR_USER,
-    match: 'Grand Final · R1',
-    articleTitle: 'Grand Final Round 1 Submission',
-    score: `${GRAND_FINAL_R1_USER_SCORE}%`,
-    status: 'Completed · GF R1',
-    grandFinalRound: 1,
-    isGrandFinalUser: true,
+    competitor: GRAND_FINAL_OPPONENT,
+    match: 'Grand Final 2026',
+    articleTitle: GRAND_FINAL_CONFIG.opponentArticleTitle,
+    score: `${GRAND_FINAL_OPPONENT_SCORE}%`,
+    status: 'Runner-Up · Grand Final 2026',
+    isGrandFinalOpponent: true,
   },
   {
     rank: 5,
     competitor: COMPETITOR_USER,
-    match: 'Grand Final · R3',
-    articleTitle: 'Grand Final Round 3 Submission',
-    score: `${GRAND_FINAL_R3_USER_SCORE}%`,
-    status: 'Draw · GF R3',
-    grandFinalRound: 3,
-    isGrandFinalUser: true,
+    match: 'Match 5',
+    articleTitle: MATCH_5_CONFIG.sampleTitle,
+    score: `${MATCH_5_USER_SCORE}%`,
+    status: 'Winner · Match 5',
+    isMatch5User: true,
   },
   {
     rank: 6,
-    competitor: GRAND_FINAL_OPPONENT,
-    match: 'Grand Final · R3',
-    articleTitle: GRAND_FINAL_ROUND_3_CONFIG.opponentArticleTitle,
-    score: `${GRAND_FINAL_R3_OPPONENT_SCORE}%`,
-    status: 'Draw · GF R3',
-    grandFinalRound: 3,
-    isGrandFinalOpponent: true,
+    competitor: COMPETITOR_USER,
+    match: 'Match 3',
+    articleTitle: MATCH_3_CONFIG.sampleTitle,
+    score: `${MATCH_3_USER_SCORE}%`,
+    status: 'Winner · Match 3',
+    isMatch3User: true,
   },
   {
     rank: 7,
@@ -1209,33 +1006,6 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
   },
   {
     rank: 8,
-    competitor: MATCH_8_OPPONENT_2,
-    match: 'Round of Favour',
-    articleTitle: ROUND_OF_FAVOUR_CONFIG.secondOpponent?.articleTitle || '',
-    score: `${MATCH_8_OPPONENT_2_SCORE}%`,
-    status: '3rd · Triple Threat',
-    isMatch8Opponent2: true,
-  },
-  {
-    rank: 9,
-    competitor: COMPETITOR_USER,
-    match: 'Match 5',
-    articleTitle: MATCH_5_CONFIG.sampleTitle,
-    score: `${MATCH_5_USER_SCORE}%`,
-    status: 'Winner · Match 5',
-    isMatch5User: true,
-  },
-  {
-    rank: 10,
-    competitor: COMPETITOR_USER,
-    match: 'Match 3',
-    articleTitle: MATCH_3_CONFIG.sampleTitle,
-    score: `${MATCH_3_USER_SCORE}%`,
-    status: 'Winner · Match 3',
-    isMatch3User: true,
-  },
-  {
-    rank: 11,
     competitor: MATCH_3_OPPONENT,
     match: 'Match 3',
     articleTitle: MATCH_3_CONFIG.opponentArticleTitle,
@@ -1243,7 +1013,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 12,
+    rank: 9,
     competitor: COMPETITOR_USER,
     match: 'Match 6 (QF)',
     articleTitle: MATCH_6_CONFIG.sampleTitle,
@@ -1252,7 +1022,16 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch6User: true,
   },
   {
-    rank: 13,
+    rank: 10,
+    competitor: MATCH_8_OPPONENT_2,
+    match: 'Round of Favour',
+    articleTitle: ROUND_OF_FAVOUR_CONFIG.secondOpponent?.articleTitle || '',
+    score: `${MATCH_8_OPPONENT_2_SCORE}%`,
+    status: '3rd · Triple Threat',
+    isMatch8Opponent2: true,
+  },
+  {
+    rank: 11,
     competitor: COMPETITOR_USER,
     match: 'Match 4',
     articleTitle: MATCH_4_CONFIG.sampleTitle,
@@ -1261,15 +1040,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch4User: true,
   },
   {
-    rank: 14,
-    competitor: MATCH_5_OPPONENT,
-    match: 'Match 5',
-    articleTitle: MATCH_5_CONFIG.opponentArticleTitle,
-    score: `${MATCH_5_OPPONENT_SCORE}%`,
-    status: 'Completed Entry',
-  },
-  {
-    rank: 15,
+    rank: 12,
     competitor: COMPETITOR_USER,
     match: 'Match 7 (SF)',
     articleTitle: MATCH_7_CONFIG.sampleTitle,
@@ -1278,17 +1049,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch7User: true,
   },
   {
-    rank: 16,
-    competitor: GRAND_FINAL_OPPONENT,
-    match: 'Grand Final · R2',
-    articleTitle: GRAND_FINAL_ROUND_2_CONFIG.opponentArticleTitle,
-    score: `${GRAND_FINAL_R2_OPPONENT_SCORE}%`,
-    status: 'Completed · GF R2',
-    grandFinalRound: 2,
-    isGrandFinalOpponent: true,
-  },
-  {
-    rank: 17,
+    rank: 13,
     competitor: COMPETITOR_USER,
     match: 'Match 1',
     articleTitle: MATCH_1_CONFIG.sampleTitle,
@@ -1297,7 +1058,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch1User: true,
   },
   {
-    rank: 18,
+    rank: 14,
     competitor: COMPETITOR_USER,
     match: 'Match 2',
     articleTitle: MATCH_2_CONFIG.sampleTitle,
@@ -1306,7 +1067,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch2User: true,
   },
   {
-    rank: 19,
+    rank: 15,
     competitor: MATCH_6_OPPONENT,
     match: 'Match 6 (QF)',
     articleTitle: MATCH_6_CONFIG.opponentArticleTitle,
@@ -1315,7 +1076,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch6Opponent: true,
   },
   {
-    rank: 20,
+    rank: 16,
     competitor: MATCH_7_OPPONENT,
     match: 'Match 7 (SF)',
     articleTitle: MATCH_7_CONFIG.opponentArticleTitle,
@@ -1324,7 +1085,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     isMatch7Opponent: true,
   },
   {
-    rank: 21,
+    rank: 17,
     competitor: MATCH_2_OPPONENT,
     match: 'Match 2',
     articleTitle: MATCH_2_CONFIG.opponentArticleTitle,
@@ -1332,7 +1093,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 22,
+    rank: 18,
     competitor: MATCH_4_OPPONENT,
     match: 'Match 4',
     articleTitle: MATCH_4_CONFIG.opponentArticleTitle,
@@ -1340,7 +1101,7 @@ export const MATCH_STANDINGS: CompetitorStanding[] = [
     status: 'Completed Entry',
   },
   {
-    rank: 23,
+    rank: 19,
     competitor: MATCH_1_OPPONENT,
     match: 'Match 1',
     articleTitle: MATCH_1_CONFIG.opponentArticleTitle,

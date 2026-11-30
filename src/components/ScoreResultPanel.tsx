@@ -48,8 +48,7 @@ interface ScoreResultPanelProps {
   body: string;
   submittedAt: string;
   onViewStandings: () => void;
-  nextRoundLabel?: string;
-  onProceedNextRound?: () => void;
+  celebrationRemainingSeconds?: number;
 }
 
 function formatCountdown(totalSeconds: number): string {
@@ -106,13 +105,13 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
   body,
   submittedAt,
   onViewStandings,
-  nextRoundLabel,
-  onProceedNextRound,
+  celebrationRemainingSeconds = 0,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const stats = analyzeArticleText(body);
   const displayTitle = title.trim() || match.sampleTitle;
   const outcome = match.outcomeType ?? 'win';
+  const isGrandFinal = match.id === 'grandfinal';
 
   const detectedKeywords =
     stats.extractedKeywords.length >= 3 ? stats.extractedKeywords : match.curatedKeywords;
@@ -152,13 +151,15 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
 
     const matchOutcomeLine =
       stage === 'completed'
-        ? match.secondOpponent
-          ? `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) & ${match.secondOpponent.name} (${match.secondOpponent.score}%) — ${match.user} Wins ${match.label}!`
-          : outcome === 'loss'
-            ? `Match Outcome: ${match.opponent} (${match.opponentScore}%) wins ${match.label} over ${match.user} (${match.userScore}%).`
-            : outcome === 'draw'
-              ? `Match Outcome: ${match.user} (${match.userScore}%) and ${match.opponent} (${match.opponentScore}%) — Match Draw (Updates will be given through mail).`
-              : `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) — ${match.user} Wins ${match.label}!`
+        ? isGrandFinal
+          ? `Match Outcome: Congratulations to ${match.user} (${match.userScore}%) — Champion of the 2026 Article Writing Competition and Pakistani title winner! ${match.opponent} (${match.opponentScore}%) finished as Runner-Up.`
+          : match.secondOpponent
+            ? `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) & ${match.secondOpponent.name} (${match.secondOpponent.score}%) — ${match.user} Wins ${match.label}!`
+            : outcome === 'loss'
+              ? `Match Outcome: ${match.opponent} (${match.opponentScore}%) wins ${match.label} over ${match.user} (${match.userScore}%).`
+              : outcome === 'draw'
+                ? `Match Outcome: ${match.user} (${match.userScore}%) and ${match.opponent} (${match.opponentScore}%) — Match Draw (Updates will be given through mail).`
+                : `Match Outcome: ${match.user} (${match.userScore}%) defeats ${match.opponent} (${match.opponentScore}%) — ${match.user} Wins ${match.label}!`
         : `Match Outcome: Opponent score & ${match.label} result pending (${formatCountdown(remainingSeconds)} remaining)`;
 
     const reportLines = [
@@ -289,7 +290,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
             }
             animate={{ opacity: 1, height: 'auto', y: 0, overflow: 'visible' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 1.35, delay: 0.9, ease: SLOW_EASE }}
+            transition={{ duration: 1.1, delay: isGrandFinal ? 0.2 : 0.9, ease: SLOW_EASE }}
           >
             <div
               className={`rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
@@ -297,19 +298,19 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                   ? 'border-[#FDE293] bg-[#FEF7E0]'
                   : outcome === 'draw'
                     ? 'border-[#AECBFA] bg-[#F8FBFF]'
-                    : match.id.startsWith('grandfinal_') || match.id === 'match8' || match.id === 'match7'
-                      ? 'border-[#A8DAB5] bg-[linear-gradient(135deg,#E6F4EA_0%,#FEF7E0_100%)] shadow-[0_4px_18px_rgba(19,115,51,0.08)]'
+                    : isGrandFinal || match.id === 'match8' || match.id === 'match7'
+                      ? 'border-[#A8DAB5] bg-[linear-gradient(135deg,#E6F4EA_0%,#FEF7E0_100%)] shadow-[0_6px_24px_rgba(19,115,51,0.12)]'
                       : 'border-[#CEEAD6] bg-[#E6F4EA]'
               }`}
             >
               <div className="flex items-start sm:items-center gap-4">
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white ${
                     outcome === 'loss'
                       ? 'bg-[#B06000]'
                       : outcome === 'draw'
                         ? 'bg-[#1A73E8]'
-                        : match.id.startsWith('grandfinal_') || match.id === 'match8' || match.id === 'match7'
+                        : isGrandFinal || match.id === 'match8' || match.id === 'match7'
                           ? 'bg-[#137333]'
                           : 'bg-[#34A853]'
                   }`}
@@ -317,12 +318,12 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                   {outcome === 'draw' ? (
                     <Mail className="h-5 w-5" aria-hidden="true" />
                   ) : (
-                    <Trophy className="h-5 w-5" aria-hidden="true" />
+                    <Trophy className="h-6 w-6" aria-hidden="true" />
                   )}
                 </div>
                 <div>
                   <div
-                    className={`text-xs font-semibold ${
+                    className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${
                       outcome === 'loss'
                         ? 'text-[#B06000]'
                         : outcome === 'draw'
@@ -330,51 +331,68 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                           : 'text-[#137333]'
                     }`}
                   >
-                    {outcome === 'loss'
-                      ? `Official ${match.label} Result`
-                      : outcome === 'draw'
-                        ? `Official ${match.label} Result · Match Draw`
-                        : match.id === 'match8'
-                          ? 'Official Round of Favour Triple Threat Winning Announcement'
-                          : match.id === 'match7'
-                            ? 'Official Semifinal Winning Announcement — Advances to Final'
-                            : `Official ${match.label} Winning Announcement`}
+                    <span>
+                      {isGrandFinal
+                        ? '2026 Championship Celebration · Official Grand Final Winner'
+                        : outcome === 'loss'
+                          ? `Official ${match.label} Result`
+                          : outcome === 'draw'
+                            ? `Official ${match.label} Result · Match Draw`
+                            : match.id === 'match8'
+                              ? 'Official Round of Favour Triple Threat Winning Announcement'
+                              : match.id === 'match7'
+                                ? 'Official Semifinal Winning Announcement — Advances to Final'
+                                : `Official ${match.label} Winning Announcement`}
+                    </span>
+                    {isGrandFinal && celebrationRemainingSeconds > 0 && (
+                      <>
+                        <span aria-hidden="true" className="text-[#5F6368]">·</span>
+                        <span className="font-mono text-[#B06000] tabular-nums">
+                          Fireworks Celebration: {formatCountdown(celebrationRemainingSeconds)}
+                        </span>
+                      </>
+                    )}
                   </div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#202124] tracking-tight">
-                    {outcome === 'loss'
-                      ? `${match.opponent} Wins ${match.label} (${match.opponentScore}% vs ${match.userScore}%)`
-                      : outcome === 'draw'
-                        ? `${match.label} Tied — Match Draw (${match.userScore}% vs ${match.opponentScore}%)`
-                        : `Congratulations, ${match.user}! You Won ${match.label} (${match.userScore}% vs ${match.opponentScore}%${
-                            match.secondOpponent ? ` vs ${match.secondOpponent.score}%` : ''
-                          })`}
+                  <h3 className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#202124] tracking-tight">
+                    {isGrandFinal
+                      ? `Congratulations, ${match.user}! Champion of the 2026 Article Competition (${match.userScore}% vs ${match.opponentScore}%)`
+                      : outcome === 'loss'
+                        ? `${match.opponent} Wins ${match.label} (${match.opponentScore}% vs ${match.userScore}%)`
+                        : outcome === 'draw'
+                          ? `${match.label} Tied — Match Draw (${match.userScore}% vs ${match.opponentScore}%)`
+                          : `Congratulations, ${match.user}! You Won ${match.label} (${match.userScore}% vs ${match.opponentScore}%${
+                              match.secondOpponent ? ` vs ${match.secondOpponent.score}%` : ''
+                            })`}
                   </h3>
-                  <p className="mt-1 text-sm text-[#3C4043]">
-                    {outcome === 'loss'
-                      ? `${match.opponent} edged ${match.label} by ${
-                          match.opponentScore - match.userScore
-                        }%. Ayesha Khan scored ${match.userScore}% (Good Article) and advances to Round 2.`
-                      : outcome === 'draw'
-                        ? `Both ${match.user} and ${match.opponent} scored ${match.userScore}% in Round 3. Grand Final tied 1–1 (1 Draw) — updates will be given through mail.`
-                        : match.secondOpponent
-                          ? `${match.user} defeated ${match.opponent} (${match.opponentScore}%) and ${match.secondOpponent.name} (${match.secondOpponent.score}%) in the Triple Threat Match with superior wording and impressive keyword depth.`
-                          : `${match.user} defeated ${match.opponent} by a +${
-                              match.userScore - match.opponentScore
-                            }% margin with superior wording and impressive keyword depth.`}
+                  <p className="mt-1.5 text-sm text-[#202124] leading-relaxed">
+                    {isGrandFinal ? (
+                      <>
+                        Congratulations to <span className="font-semibold">{match.user}</span> for
+                        becoming the <span className="font-semibold text-[#137333]">Champion of the 2026 Article Writing Competition</span> and the proud{' '}
+                        <span className="font-semibold text-[#137333]">Pakistani winner</span> to
+                        claim this prestigious title!{' '}
+                        <span className="font-medium text-[#3C4043]">
+                          {match.opponent} finished as Runner-Up with {match.opponentScore}%.
+                        </span>
+                      </>
+                    ) : outcome === 'loss' ? (
+                      `${match.opponent} edged ${match.label} by ${
+                        match.opponentScore - match.userScore
+                      }%. Ayesha Khan scored ${match.userScore}% (Good Article).`
+                    ) : outcome === 'draw' ? (
+                      `Both ${match.user} and ${match.opponent} scored ${match.userScore}%. Updates will be given through mail.`
+                    ) : match.secondOpponent ? (
+                      `${match.user} defeated ${match.opponent} (${match.opponentScore}%) and ${match.secondOpponent.name} (${match.secondOpponent.score}%) in the Triple Threat Match with superior wording and impressive keyword depth.`
+                    ) : (
+                      `${match.user} defeated ${match.opponent} by a +${
+                        match.userScore - match.opponentScore
+                      }% margin with superior wording and impressive keyword depth.`
+                    )}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {onProceedNextRound && nextRoundLabel && (
-                  <button
-                    type="button"
-                    onClick={onProceedNextRound}
-                    className="rounded-md bg-[#1A73E8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8]"
-                  >
-                    {nextRoundLabel}
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={onViewStandings}
@@ -516,11 +534,13 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 <span className="font-semibold text-[#202124]">{match.user}</span>
                 <span className="font-mono font-semibold text-[#137333] tabular-nums">
                   {stage === 'completed'
-                    ? outcome === 'win'
-                      ? `${animatedUserScore}% · Winner`
-                      : outcome === 'draw'
-                        ? `${animatedUserScore}% · Draw`
-                        : `${animatedUserScore}% · 2nd`
+                    ? isGrandFinal
+                      ? `${animatedUserScore}% · 2026 Champion`
+                      : outcome === 'win'
+                        ? `${animatedUserScore}% · Winner`
+                        : outcome === 'draw'
+                          ? `${animatedUserScore}% · Draw`
+                          : `${animatedUserScore}% · 2nd`
                     : `${animatedUserScore}% · Evaluated`}
                 </span>
               </div>
@@ -574,13 +594,15 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                   >
                     {animatedOpponentScore}% ·{' '}
                     {stage === 'completed'
-                      ? match.secondOpponent
-                        ? '2nd'
-                        : outcome === 'loss'
-                          ? 'Winner'
-                          : outcome === 'draw'
-                            ? 'Draw'
-                            : 'Opponent'
+                      ? isGrandFinal
+                        ? 'Runner-Up'
+                        : match.secondOpponent
+                          ? '2nd'
+                          : outcome === 'loss'
+                            ? 'Winner'
+                            : outcome === 'draw'
+                              ? 'Draw'
+                              : 'Opponent'
                       : 'Evaluated'}
                   </span>
                 </div>
@@ -664,7 +686,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
           </div>
 
           {/* Previous Matches Reference Strip */}
-          {match.id.startsWith('grandfinal_') && (
+          {isGrandFinal && (
             <div className="mt-4 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6368]">
               <span>
                 <span className="font-semibold text-[#202124]">Last Matches:</span>{' '}
@@ -676,7 +698,7 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
                 vs {MATCH_7_OPPONENT_SCORE}%) · Round of Favour ({MATCH_8_USER_SCORE}% vs{' '}
                 {MATCH_8_OPPONENT_1_SCORE}% &amp; {MATCH_8_OPPONENT_2_SCORE}%)
               </span>
-              <span className="font-medium text-[#137333]">8–0 Prior Record · {match.user}</span>
+              <span className="font-medium text-[#137333]">9–0 2026 Champion · {match.user}</span>
             </div>
           )}
 

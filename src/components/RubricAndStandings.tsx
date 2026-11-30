@@ -2,12 +2,8 @@ import React from 'react';
 import {
   COMPETITOR_USER,
   GRAND_FINAL_OPPONENT,
-  GRAND_FINAL_R1_OPPONENT_SCORE,
-  GRAND_FINAL_R1_USER_SCORE,
-  GRAND_FINAL_R2_OPPONENT_SCORE,
-  GRAND_FINAL_R2_USER_SCORE,
-  GRAND_FINAL_R3_OPPONENT_SCORE,
-  GRAND_FINAL_R3_USER_SCORE,
+  GRAND_FINAL_OPPONENT_SCORE,
+  GRAND_FINAL_USER_SCORE,
   MATCH_1_OPPONENT,
   MATCH_1_OPPONENT_SCORE,
   MATCH_1_USER_SCORE,
@@ -37,7 +33,6 @@ import {
   MATCH_STANDINGS,
   RUBRIC_BANDS,
 } from '../data/competitionData';
-import { EvaluationStage } from './ScoreResultPanel';
 
 interface RubricPanelProps {
   onBackToMatch: () => void;
@@ -89,26 +84,16 @@ export const RubricPanel: React.FC<RubricPanelProps> = ({ onBackToMatch }) => {
 };
 
 interface StandingsPanelProps {
-  grandFinalStages: Record<1 | 2 | 3, EvaluationStage>;
-  grandFinalTitles: Record<1 | 2 | 3, string>;
+  grandFinalOpponentReady: boolean;
+  grandFinalUserSubmitted: boolean;
+  grandFinalArticleTitle: string;
   onBackToMatch: () => void;
 }
 
-const GRAND_FINAL_USER_SCORES: Record<1 | 2 | 3, number> = {
-  1: GRAND_FINAL_R1_USER_SCORE,
-  2: GRAND_FINAL_R2_USER_SCORE,
-  3: GRAND_FINAL_R3_USER_SCORE,
-};
-
-const GRAND_FINAL_OPPONENT_SCORES: Record<1 | 2 | 3, number> = {
-  1: GRAND_FINAL_R1_OPPONENT_SCORE,
-  2: GRAND_FINAL_R2_OPPONENT_SCORE,
-  3: GRAND_FINAL_R3_OPPONENT_SCORE,
-};
-
 export const StandingsPanel: React.FC<StandingsPanelProps> = ({
-  grandFinalStages,
-  grandFinalTitles,
+  grandFinalOpponentReady,
+  grandFinalUserSubmitted,
+  grandFinalArticleTitle,
   onBackToMatch,
 }) => {
   return (
@@ -117,7 +102,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F1F3F4] pb-5">
           <div>
             <h2 className="font-display text-2xl font-bold text-[#202124] tracking-tight">
-              Competition Standings — Matches 1 to 8 &amp; Grand Final (3 Rounds)
+              Competition Standings — Matches 1 to 8 &amp; 2026 Grand Final
             </h2>
             <p className="mt-1 text-sm text-[#5F6368]">
               M1 ({MATCH_1_USER_SCORE}% vs {MATCH_1_OPPONENT} {MATCH_1_OPPONENT_SCORE}%), M2 (
@@ -128,7 +113,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
               {MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT} {MATCH_6_OPPONENT_SCORE}%), M7 SF (
               {MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT} {MATCH_7_OPPONENT_SCORE}%), Round of Favour
               ({MATCH_8_USER_SCORE}% vs {MATCH_8_OPPONENT_1} {MATCH_8_OPPONENT_1_SCORE}% &amp;{' '}
-              {MATCH_8_OPPONENT_2} {MATCH_8_OPPONENT_2_SCORE}%), and Grand Final (3 Rounds:{' '}
+              {MATCH_8_OPPONENT_2} {MATCH_8_OPPONENT_2_SCORE}%), and 2026 Grand Final (
               {COMPETITOR_USER} vs {GRAND_FINAL_OPPONENT}).
             </p>
           </div>
@@ -164,76 +149,43 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                   Boolean(row.isMatch6User) ||
                   Boolean(row.isMatch7User) ||
                   Boolean(row.isMatch8User);
-                const isGrandFinalUser = Boolean(row.isGrandFinalUser) && Boolean(row.grandFinalRound);
-                const isGrandFinalOpponent =
-                  Boolean(row.isGrandFinalOpponent) && Boolean(row.grandFinalRound);
+                const isGrandFinalUser = Boolean(row.isGrandFinalUser);
+                const isGrandFinalOpponent = Boolean(row.isGrandFinalOpponent);
 
                 let resolvedTitle = row.articleTitle;
                 let resolvedScore = row.score;
                 let resolvedStatus = row.status;
                 let highlightWinner = isPreviousUserWin;
-                let highlightDraw = false;
-                let highlightOpponentWin = false;
 
-                if (isGrandFinalUser && row.grandFinalRound) {
-                  const roundNum = row.grandFinalRound;
-                  const stage = grandFinalStages[roundNum];
-                  const customTitle = grandFinalTitles[roundNum]?.trim();
-                  const userScore = GRAND_FINAL_USER_SCORES[roundNum];
-
+                if (isGrandFinalUser) {
                   resolvedTitle =
-                    customTitle ||
-                    (stage !== 'idle'
-                      ? `Submitted Grand Final Round ${roundNum} Entry`
-                      : `Awaiting Round ${roundNum} Submission`);
+                    grandFinalArticleTitle.trim() ||
+                    (grandFinalUserSubmitted
+                      ? 'Submitted 2026 Grand Final Entry'
+                      : 'Awaiting Submission');
 
-                  if (stage === 'idle') {
+                  if (!grandFinalUserSubmitted) {
                     resolvedScore = 'Pending';
-                    resolvedStatus =
-                      roundNum === 1 || grandFinalStages[(roundNum - 1) as 1 | 2] === 'completed'
-                        ? `Ready · Round ${roundNum}`
-                        : `Locked · After Round ${roundNum - 1}`;
-                  } else if (stage === 'evaluating_user') {
-                    resolvedScore = 'Evaluating...';
-                    resolvedStatus = 'Review in Progress';
-                  } else if (
-                    stage === 'evaluating_opponent' ||
-                    stage === 'evaluating_second_opponent'
-                  ) {
-                    resolvedScore = `${userScore}%`;
-                    resolvedStatus = 'Evaluated';
+                    resolvedStatus = grandFinalOpponentReady
+                      ? 'Ready to Submit'
+                      : 'After Sara Sharma';
                   } else {
-                    resolvedScore = `${userScore}%`;
+                    resolvedScore = `${GRAND_FINAL_USER_SCORE}%`;
                     resolvedStatus = row.status;
-                    if (roundNum === 2) highlightWinner = true;
-                    if (roundNum === 3) highlightDraw = true;
+                    highlightWinner = true;
                   }
-                } else if (isGrandFinalOpponent && row.grandFinalRound) {
-                  const roundNum = row.grandFinalRound;
-                  const stage = grandFinalStages[roundNum];
-                  const oppScore = GRAND_FINAL_OPPONENT_SCORES[roundNum];
-
-                  if (stage === 'idle') {
-                    resolvedScore = 'Pending';
-                    resolvedStatus = `Awaiting Round ${roundNum}`;
-                  } else if (stage === 'evaluating_user' || stage === 'evaluating_opponent') {
-                    resolvedScore = 'Evaluating...';
-                    resolvedStatus = 'Review in Progress';
+                } else if (isGrandFinalOpponent) {
+                  if (!grandFinalOpponentReady) {
+                    resolvedScore = 'Writing...';
+                    resolvedStatus = 'Writing Article (3m)';
+                  } else if (!grandFinalUserSubmitted) {
+                    resolvedScore = `${GRAND_FINAL_OPPONENT_SCORE}%`;
+                    resolvedStatus = 'Score Revealed';
                   } else {
-                    resolvedScore = `${oppScore}%`;
+                    resolvedScore = `${GRAND_FINAL_OPPONENT_SCORE}%`;
                     resolvedStatus = row.status;
-                    if (roundNum === 1) highlightOpponentWin = true;
-                    if (roundNum === 3) highlightDraw = true;
                   }
                 }
-
-                const statusClass = highlightWinner
-                  ? 'text-[#137333]'
-                  : highlightDraw
-                    ? 'text-[#1A73E8]'
-                    : highlightOpponentWin
-                      ? 'text-[#B06000]'
-                      : 'text-[#5F6368]';
 
                 return (
                   <tr
@@ -255,7 +207,11 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                     <td className="py-3.5 pr-4 text-right font-mono font-semibold text-[#202124] tabular-nums whitespace-nowrap">
                       {resolvedScore}
                     </td>
-                    <td className={`py-3.5 pl-4 text-xs font-medium whitespace-nowrap ${statusClass}`}>
+                    <td
+                      className={`py-3.5 pl-4 text-xs font-medium whitespace-nowrap ${
+                        highlightWinner ? 'text-[#137333]' : 'text-[#5F6368]'
+                      }`}
+                    >
                       {resolvedStatus}
                     </td>
                   </tr>

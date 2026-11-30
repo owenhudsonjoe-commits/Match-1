@@ -78,19 +78,19 @@ export const GoogleWordmark: React.FC<GoogleWordmarkProps> = ({ activeMatch }) =
     },
   ];
 
-  const isGrandFinalActive = activeMatch.id.startsWith('grandfinal_');
+  const isGrandFinalActive = activeMatch.id === 'grandfinal';
 
   return (
     <section className="pt-8 pb-6 text-center">
       {/* Unboxed Stage Kicker */}
       <div className="mb-2.5 flex items-center justify-center gap-2 text-xs font-medium text-[#5F6368]">
         <span className="font-semibold text-[#B06000]">
-          {isGrandFinalActive ? 'Grand Final Stage' : activeMatch.label}
+          {isGrandFinalActive ? 'Grand Final 2026' : activeMatch.label}
         </span>
         <span aria-hidden="true">·</span>
         <span>
           {isGrandFinalActive
-            ? '3-Round Championship Series'
+            ? 'Championship Finale · 1 Round'
             : activeMatch.bracketSubtitle}
         </span>
       </div>

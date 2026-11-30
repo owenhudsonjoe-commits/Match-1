@@ -1,21 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Lock, Mail } from 'lucide-react';
+import { CheckCircle2, Clock, PenLine, Trophy } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArticleEditor } from './components/ArticleEditor';
+import { FireworksCelebration } from './components/FireworksCelebration';
 import { GoogleWordmark } from './components/GoogleWordmark';
 import { RubricPanel, StandingsPanel } from './components/RubricAndStandings';
-import { EvaluationStage, ScoreResultPanel } from './components/ScoreResultPanel';
+import { ScoreResultPanel } from './components/ScoreResultPanel';
 import { ActiveTab, TopBar } from './components/TopBar';
 import {
   COMPETITOR_USER,
+  GRAND_FINAL_CONFIG,
   GRAND_FINAL_OPPONENT,
-  GRAND_FINAL_R1_OPPONENT_SCORE,
-  GRAND_FINAL_R1_USER_SCORE,
-  GRAND_FINAL_R2_OPPONENT_SCORE,
-  GRAND_FINAL_R2_USER_SCORE,
-  GRAND_FINAL_R3_OPPONENT_SCORE,
-  GRAND_FINAL_R3_USER_SCORE,
-  GRAND_FINAL_ROUNDS,
+  GRAND_FINAL_OPPONENT_SCORE,
   MATCH_1_CONFIG,
   MATCH_1_OPPONENT_SCORE,
   MATCH_1_USER_SCORE,
@@ -43,10 +39,9 @@ import {
   ROUND_OF_FAVOUR_CONFIG,
 } from './data/competitionData';
 
-const USER_EVAL_DELAY_SECONDS = 120; // 2 minutes to show Ayesha Khan's round score
-const OPPONENT_EVAL_DELAY_SECONDS = 120; // 2 more minutes to show Sara Sharma's score & round outcome
+const OPPONENT_WRITING_SECONDS = 180; // 3 minutes while Sara Sharma writes her article
+const CELEBRATION_DURATION_SECONDS = 120; // 2 minutes of winning celebration & fireworks
 
-type RoundNumber = 1 | 2 | 3;
 type HistoryMatchId =
   | 'match8'
   | 'match7'
@@ -57,124 +52,51 @@ type HistoryMatchId =
   | 'match2'
   | 'match1';
 
-interface RoundSubmissionState {
-  title: string;
-  body: string;
-  submittedAt: string;
-  submissionTimestampMs: number | null;
-}
-
-interface RoundDraftState {
-  title: string;
-  body: string;
-}
-
-interface ComputedRoundStatus {
-  stage: EvaluationStage;
-  remainingSeconds: number;
-  stageDurationSeconds: number;
-}
-
-const INITIAL_SUBMISSION: RoundSubmissionState = {
-  title: '',
-  body: '',
-  submittedAt: '',
-  submissionTimestampMs: null,
-};
-
-function computeRoundStatus(
-  submissionTimestampMs: number | null,
-  nowMs: number
-): ComputedRoundStatus {
-  if (submissionTimestampMs === null) {
-    return {
-      stage: 'idle',
-      remainingSeconds: 0,
-      stageDurationSeconds: USER_EVAL_DELAY_SECONDS,
-    };
-  }
-
-  const elapsedSeconds = Math.max(0, (nowMs - submissionTimestampMs) / 1000);
-  const totalWaitSeconds = USER_EVAL_DELAY_SECONDS + OPPONENT_EVAL_DELAY_SECONDS;
-
-  if (elapsedSeconds < USER_EVAL_DELAY_SECONDS) {
-    return {
-      stage: 'evaluating_user',
-      remainingSeconds: USER_EVAL_DELAY_SECONDS - elapsedSeconds,
-      stageDurationSeconds: USER_EVAL_DELAY_SECONDS,
-    };
-  }
-
-  if (elapsedSeconds < totalWaitSeconds) {
-    return {
-      stage: 'evaluating_opponent',
-      remainingSeconds: totalWaitSeconds - elapsedSeconds,
-      stageDurationSeconds: OPPONENT_EVAL_DELAY_SECONDS,
-    };
-  }
-
-  return {
-    stage: 'completed',
-    remainingSeconds: 0,
-    stageDurationSeconds: OPPONENT_EVAL_DELAY_SECONDS,
-  };
+function formatCountdown(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.ceil(totalSeconds));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<ActiveTab>('grandfinal');
-  const [activeRound, setActiveRound] = useState<RoundNumber>(1);
   const [selectedHistoryMatch, setSelectedHistoryMatch] = useState<HistoryMatchId>('match8');
 
-  const [roundDrafts, setRoundDrafts] = useState<Record<RoundNumber, RoundDraftState>>({
-    1: { title: '', body: '' },
-    2: { title: '', body: '' },
-    3: { title: '', body: '' },
-  });
+  const [articleTitle, setArticleTitle] = useState('');
+  const [articleBody, setArticleBody] = useState('');
 
-  const [roundSubmissions, setRoundSubmissions] = useState<
-    Record<RoundNumber, RoundSubmissionState>
-  >({
-    1: { ...INITIAL_SUBMISSION },
-    2: { ...INITIAL_SUBMISSION },
-    3: { ...INITIAL_SUBMISSION },
-  });
+  const [submittedTitle, setSubmittedTitle] = useState('');
+  const [submittedBody, setSubmittedBody] = useState('');
+  const [submittedAt, setSubmittedAt] = useState('');
+  const [submissionTimestampMs, setSubmissionTimestampMs] = useState<number | null>(null);
 
+  const [appOpenedAtMs] = useState<number>(() => Date.now());
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
-  const r1Status = computeRoundStatus(roundSubmissions[1].submissionTimestampMs, nowMs);
-  const r2Status = computeRoundStatus(roundSubmissions[2].submissionTimestampMs, nowMs);
-  const r3Status = computeRoundStatus(roundSubmissions[3].submissionTimestampMs, nowMs);
-
-  const roundStatusMap: Record<RoundNumber, ComputedRoundStatus> = {
-    1: r1Status,
-    2: r2Status,
-    3: r3Status,
-  };
-
-  const grandFinalStages: Record<RoundNumber, EvaluationStage> = {
-    1: r1Status.stage,
-    2: r2Status.stage,
-    3: r3Status.stage,
-  };
-
-  const grandFinalTitles: Record<RoundNumber, string> = {
-    1: roundSubmissions[1].title || roundDrafts[1].title,
-    2: roundSubmissions[2].title || roundDrafts[2].title,
-    3: roundSubmissions[3].title || roundDrafts[3].title,
-  };
-
-  const hasAnyActiveEvaluation = ([1, 2, 3] as RoundNumber[]).some(
-    (roundNum) =>
-      roundSubmissions[roundNum].submissionTimestampMs !== null &&
-      roundStatusMap[roundNum].stage !== 'completed'
+  const opponentElapsedSeconds = Math.max(0, (nowMs - appOpenedAtMs) / 1000);
+  const opponentReady = opponentElapsedSeconds >= OPPONENT_WRITING_SECONDS;
+  const opponentRemainingSeconds = Math.max(0, OPPONENT_WRITING_SECONDS - opponentElapsedSeconds);
+  const opponentProgressPct = Math.min(
+    100,
+    Math.max(0, (opponentElapsedSeconds / OPPONENT_WRITING_SECONDS) * 100)
   );
 
+  const hasSubmittedFinal = submissionTimestampMs !== null;
+  const celebrationElapsedSeconds =
+    submissionTimestampMs !== null ? Math.max(0, (nowMs - submissionTimestampMs) / 1000) : 0;
+  const celebrationActive =
+    hasSubmittedFinal && celebrationElapsedSeconds < CELEBRATION_DURATION_SECONDS;
+  const celebrationRemainingSeconds = hasSubmittedFinal
+    ? Math.max(0, CELEBRATION_DURATION_SECONDS - celebrationElapsedSeconds)
+    : 0;
+
   useEffect(() => {
-    if (!hasAnyActiveEvaluation) {
+    if (opponentReady && (!hasSubmittedFinal || !celebrationActive)) {
       return;
     }
 
@@ -183,22 +105,10 @@ export default function App() {
     }, 250);
 
     return () => window.clearInterval(intervalId);
-  }, [hasAnyActiveEvaluation]);
-
-  const activeMatchConfig = GRAND_FINAL_ROUNDS[activeRound - 1];
-  const activeRoundStatus = roundStatusMap[activeRound];
-  const activeRoundDraft = roundDrafts[activeRound];
-  const activeRoundSubmission = roundSubmissions[activeRound];
-  const hasSubmittedActiveRound = activeRoundStatus.stage !== 'idle';
-
-  const isRoundUnlocked = (roundNum: RoundNumber): boolean => {
-    if (roundNum === 1) return true;
-    if (roundNum === 2) return r1Status.stage === 'completed';
-    return r2Status.stage === 'completed';
-  };
+  }, [opponentReady, hasSubmittedFinal, celebrationActive]);
 
   const handleFocusEditor = () => {
-    if (hasSubmittedActiveRound) return;
+    if (hasSubmittedFinal) return;
     requestAnimationFrame(() => {
       textareaRef.current?.focus();
       textareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -206,7 +116,7 @@ export default function App() {
   };
 
   const handleSubmitArticle = () => {
-    if (hasSubmittedActiveRound) return;
+    if (!opponentReady || hasSubmittedFinal) return;
     const now = new Date();
     const formattedTime = now.toLocaleTimeString([], {
       hour: '2-digit',
@@ -214,27 +124,15 @@ export default function App() {
     });
 
     const ts = Date.now();
-    const draft = roundDrafts[activeRound];
-
-    setRoundSubmissions((prev) => ({
-      ...prev,
-      [activeRound]: {
-        title: draft.title,
-        body: draft.body,
-        submittedAt: `Submitted today at ${formattedTime}`,
-        submissionTimestampMs: ts,
-      },
-    }));
+    setSubmittedTitle(articleTitle);
+    setSubmittedBody(articleBody);
+    setSubmittedAt(`Submitted today at ${formattedTime}`);
+    setSubmissionTimestampMs(ts);
     setNowMs(ts);
 
     requestAnimationFrame(() => {
       resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  };
-
-  const handleSelectRound = (roundNum: RoundNumber) => {
-    if (!isRoundUnlocked(roundNum)) return;
-    setActiveRound(roundNum);
   };
 
   const historyMatchConfig =
@@ -254,123 +152,157 @@ export default function App() {
                   ? MATCH_7_CONFIG
                   : ROUND_OF_FAVOUR_CONFIG;
 
-  const activeWordmarkMatch = activeTab === 'history' ? historyMatchConfig : activeMatchConfig;
-
-  const completedRoundsCount = ([1, 2, 3] as RoundNumber[]).filter(
-    (r) => roundStatusMap[r].stage === 'completed'
-  ).length;
-
-  const seriesSummaryText =
-    r3Status.stage === 'completed'
-      ? 'Series Tied 1–1 (1 Draw) · Match Draw'
-      : r2Status.stage === 'completed'
-        ? 'Series Tied 1–1 · Round 3 Decider Next'
-        : r1Status.stage === 'completed'
-          ? `${GRAND_FINAL_OPPONENT} leads 1–0 · Round 2 Next`
-          : '3-Round Championship Series';
+  const activeWordmarkMatch = activeTab === 'history' ? historyMatchConfig : GRAND_FINAL_CONFIG;
 
   return (
     <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_80%_420px_at_50%_0%,rgba(26,115,232,0.045)_0%,rgba(251,188,5,0.03)_42%,#ffffff_100%)] text-[#202124]">
+      <FireworksCelebration
+        active={celebrationActive}
+        remainingSeconds={celebrationRemainingSeconds}
+      />
+
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        hasSubmittedActiveRound={hasSubmittedActiveRound}
+        hasSubmittedActiveRound={hasSubmittedFinal}
         onFocusEditor={handleFocusEditor}
       />
 
-      <main className="flex-1 px-4 sm:px-6 pb-16">
+      <main className="relative z-10 flex-1 px-4 sm:px-6 pb-16">
         <div className="mx-auto max-w-6xl">
           <GoogleWordmark activeMatch={activeWordmarkMatch} />
 
           {activeTab === 'grandfinal' && (
             <>
-              {/* Grand Final 3-Round Series Stepper */}
-              <section
-                aria-label="Grand Final 3-Round Series Progress"
-                className="mx-auto mb-6 w-full max-w-4xl rounded-2xl border border-[#DADCE0] bg-white p-4 sm:p-5 shadow-[0_1px_4px_rgba(32,33,36,0.06)]"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div>
-                    <div className="text-xs font-semibold text-[#1A73E8]">
-                      Grand Final · 3-Round Championship Series
-                    </div>
-                    <div className="text-sm font-medium text-[#202124]">
-                      {COMPETITOR_USER} vs {GRAND_FINAL_OPPONENT} — {seriesSummaryText}
-                    </div>
-                  </div>
-                  <div className="font-mono text-xs text-[#5F6368] tabular-nums">
-                    {completedRoundsCount}/3 Rounds Completed
-                  </div>
-                </div>
+              {/* Opponent Live Writing Timer (3 minutes) & 97% Result Reveal before Ayesha submits */}
+              {!hasSubmittedFinal && (
+                <section
+                  aria-label="Grand Final Opponent Status"
+                  className="mx-auto mb-6 w-full max-w-4xl"
+                >
+                  {!opponentReady ? (
+                    <div className="rounded-2xl border border-[#FDE293] bg-[#FEF7E0]/75 p-5 sm:p-6 shadow-[0_1px_6px_rgba(32,33,36,0.06)]">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#B06000]">
+                            <PenLine className="h-4 w-4" aria-hidden="true" />
+                            <span>Grand Final Live Stage · Opponent Writing</span>
+                          </div>
+                          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#202124] tracking-tight">
+                            {GRAND_FINAL_OPPONENT} is writing her Grand Final article...
+                          </h2>
+                          <p className="text-sm text-[#3C4043] max-w-xl leading-relaxed">
+                            You can draft or paste your article below while waiting. Once the
+                            3-minute timer finishes, {GRAND_FINAL_OPPONENT}&rsquo;s official score
+                            will appear and your submission button will unlock.
+                          </p>
+                        </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {([1, 2, 3] as RoundNumber[]).map((roundNum) => {
-                    const unlocked = isRoundUnlocked(roundNum);
-                    const status = roundStatusMap[roundNum];
-                    const isActive = activeRound === roundNum;
-                    const roundCfg = GRAND_FINAL_ROUNDS[roundNum - 1];
+                        <div className="rounded-xl border border-[#FDE293] bg-white px-5 py-4 text-center shrink-0 min-w-[152px]">
+                          <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[#5F6368]">
+                            <Clock className="h-3.5 w-3.5 text-[#B06000]" aria-hidden="true" />
+                            <span>Result reveals in</span>
+                          </div>
+                          <div className="mt-1 font-mono text-3xl font-bold text-[#B06000] tabular-nums">
+                            {formatCountdown(opponentRemainingSeconds)}
+                          </div>
+                        </div>
+                      </div>
 
-                    let statusLabel = 'Ready to Submit';
-                    if (!unlocked) {
-                      statusLabel = `Unlocks after Round ${roundNum - 1}`;
-                    } else if (status.stage === 'evaluating_user') {
-                      statusLabel = `Evaluating ${COMPETITOR_USER}...`;
-                    } else if (status.stage === 'evaluating_opponent') {
-                      statusLabel = `${roundCfg.userScore}% · Reviewing ${GRAND_FINAL_OPPONENT}`;
-                    } else if (status.stage === 'completed') {
-                      statusLabel =
-                        roundNum === 1
-                          ? `${roundCfg.userScore}% vs ${roundCfg.opponentScore}% · ${GRAND_FINAL_OPPONENT} Won`
-                          : roundNum === 2
-                            ? `${roundCfg.userScore}% vs ${roundCfg.opponentScore}% · ${COMPETITOR_USER} Won`
-                            : `${roundCfg.userScore}% vs ${roundCfg.opponentScore}% · Match Draw`;
-                    }
-
-                    return (
-                      <button
-                        key={roundNum}
-                        type="button"
-                        disabled={!unlocked}
-                        onClick={() => handleSelectRound(roundNum)}
-                        className={`rounded-xl border px-4 py-3 text-left transition-colors ${
-                          isActive
-                            ? 'border-[#1A73E8] bg-[#F8FBFF]'
-                            : unlocked
-                              ? 'border-[#DADCE0] bg-[#F8F9FA] hover:bg-white cursor-pointer'
-                              : 'border-[#E8EAED] bg-[#F8F9FA] opacity-65 cursor-not-allowed'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-display text-sm font-semibold text-[#202124]">
-                            Round {roundNum} of 3
+                      <div className="mt-5">
+                        <div className="flex items-center justify-between text-xs text-[#5F6368] mb-2">
+                          <span>
+                            {GRAND_FINAL_OPPONENT} composing &amp; finalizing Grand Final entry
                           </span>
-                          {!unlocked && (
-                            <Lock className="h-3.5 w-3.5 text-[#5F6368]" aria-hidden="true" />
-                          )}
+                          <span className="font-mono tabular-nums">
+                            {Math.round(opponentProgressPct)}%
+                          </span>
                         </div>
-                        <div
-                          className={`mt-1 text-xs font-medium tabular-nums ${
-                            status.stage === 'completed'
-                              ? roundNum === 2
-                                ? 'text-[#137333]'
-                                : roundNum === 3
-                                  ? 'text-[#1A73E8]'
-                                  : 'text-[#B06000]'
-                              : 'text-[#5F6368]'
-                          }`}
-                        >
-                          {statusLabel}
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
+                          <div
+                            className="h-full rounded-full bg-[#FBBC05] transition-[width] duration-300"
+                            style={{ width: `${opponentProgressPct}%` }}
+                          />
                         </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
+                      </div>
+                    </div>
+                  ) : (
+                    <motion.div
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                      className="rounded-2xl border border-[#AECBFA] bg-[#F8FBFF] p-5 sm:p-6 shadow-[0_1px_6px_rgba(32,33,36,0.06)]"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#1A73E8]">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>Grand Final Opponent Result Revealed</span>
+                          </div>
+                          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#202124] tracking-tight">
+                            {GRAND_FINAL_OPPONENT} scored {GRAND_FINAL_OPPONENT_SCORE}%
+                          </h2>
+                          <p className="text-sm text-[#3C4043]">
+                            Article: &ldquo;{GRAND_FINAL_CONFIG.opponentArticleTitle}&rdquo;. Now{' '}
+                            <span className="font-semibold text-[#202124]">{COMPETITOR_USER}</span>
+                            , submit your Grand Final article below to compete for the 2026 title.
+                          </p>
+                        </div>
 
-              <AnimatePresence initial={false} mode="wait">
-                {!hasSubmittedActiveRound && (
+                        <div className="rounded-xl border border-[#D2E3FC] bg-white px-5 py-3.5 text-center shrink-0 min-w-[140px]">
+                          <div className="text-xs font-medium text-[#5F6368]">
+                            {GRAND_FINAL_OPPONENT}
+                          </div>
+                          <div className="mt-0.5 font-mono text-3xl font-bold text-[#1A73E8] tabular-nums">
+                            {GRAND_FINAL_OPPONENT_SCORE}%
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
+                        <div
+                          className="h-full rounded-full bg-[#4285F4]"
+                          style={{ width: `${GRAND_FINAL_OPPONENT_SCORE}%` }}
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </section>
+              )}
+
+              {/* 2-Minute Fireworks Celebration Live Strip (Visible right above result while fireworks run) */}
+              {hasSubmittedFinal && celebrationActive && (
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className="mx-auto mb-6 w-full max-w-4xl rounded-2xl border border-[#FDE293] bg-[linear-gradient(90deg,#E6F4EA_0%,#FEF7E0_50%,#E8F0FE_100%)] px-5 py-4 shadow-[0_4px_18px_rgba(251,188,5,0.16)] flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#137333] text-white">
+                      <Trophy className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-[#137333]">
+                        2026 Grand Final Fireworks Celebration Active
+                      </div>
+                      <div className="text-sm font-medium text-[#202124]">
+                        Celebrating {COMPETITOR_USER}&rsquo;s historic 2026 Championship victory (99%
+                        vs 97%)!
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#FDE293] bg-white px-3.5 py-2 font-mono text-sm font-bold text-[#B06000] tabular-nums">
+                    {formatCountdown(celebrationRemainingSeconds)} remaining
+                  </div>
+                </motion.div>
+              )}
+
+              {/* One-submission locked ArticleEditor */}
+              <AnimatePresence initial={false}>
+                {!hasSubmittedFinal && (
                   <motion.div
-                    key={`article-editor-round-${activeRound}`}
+                    key="article-editor-wrapper"
                     initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={
@@ -381,92 +313,37 @@ export default function App() {
                     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <ArticleEditor
-                      match={activeMatchConfig}
-                      title={activeRoundDraft.title}
-                      body={activeRoundDraft.body}
-                      onChangeTitle={(val) =>
-                        setRoundDrafts((prev) => ({
-                          ...prev,
-                          [activeRound]: { ...prev[activeRound], title: val },
-                        }))
-                      }
-                      onChangeBody={(val) =>
-                        setRoundDrafts((prev) => ({
-                          ...prev,
-                          [activeRound]: { ...prev[activeRound], body: val },
-                        }))
-                      }
+                      match={GRAND_FINAL_CONFIG}
+                      title={articleTitle}
+                      body={articleBody}
+                      onChangeTitle={setArticleTitle}
+                      onChangeBody={setArticleBody}
                       onSubmit={handleSubmitArticle}
                       textareaRef={textareaRef}
+                      submitDisabled={!opponentReady}
+                      submitDisabledLabel={`Waiting for ${GRAND_FINAL_OPPONENT} (${formatCountdown(
+                        opponentRemainingSeconds
+                      )})`}
                     />
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {activeRoundStatus.stage !== 'idle' && (
+              {/* Grand Final Result & 2026 Champion Celebration */}
+              {hasSubmittedFinal && (
                 <div ref={resultRef} className="scroll-mt-6">
                   <ScoreResultPanel
-                    key={`result-round-${activeRound}`}
-                    match={activeMatchConfig}
-                    stage={activeRoundStatus.stage}
-                    remainingSeconds={activeRoundStatus.remainingSeconds}
-                    stageDurationSeconds={activeRoundStatus.stageDurationSeconds}
-                    title={activeRoundSubmission.title}
-                    body={activeRoundSubmission.body}
-                    submittedAt={activeRoundSubmission.submittedAt}
+                    match={GRAND_FINAL_CONFIG}
+                    stage="completed"
+                    remainingSeconds={0}
+                    stageDurationSeconds={CELEBRATION_DURATION_SECONDS}
+                    title={submittedTitle}
+                    body={submittedBody}
+                    submittedAt={submittedAt}
                     onViewStandings={() => setActiveTab('standings')}
-                    nextRoundLabel={
-                      activeRound === 1
-                        ? 'Proceed to Round 2'
-                        : activeRound === 2
-                          ? 'Proceed to Round 3'
-                          : undefined
-                    }
-                    onProceedNextRound={
-                      activeRound === 1
-                        ? () => setActiveRound(2)
-                        : activeRound === 2
-                          ? () => setActiveRound(3)
-                          : undefined
-                    }
+                    celebrationRemainingSeconds={celebrationRemainingSeconds}
                   />
                 </div>
-              )}
-
-              {/* Post-Last-Round Official Notice Below the Match */}
-              {r3Status.stage === 'completed' && (
-                <motion.section
-                  aria-label="Official Post-Match Update Notice"
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                  className="mx-auto mt-6 w-full max-w-4xl rounded-2xl border border-[#AECBFA] bg-[#F8FBFF] p-6 shadow-[0_1px_4px_rgba(32,33,36,0.06)]"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1A73E8] text-white">
-                        <Mail className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1A73E8]">
-                          Grand Final Official Notice · After Final Round
-                        </div>
-                        <h3 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[#202124]">
-                          Match Draw — Updates will be given through mail.
-                        </h3>
-                        <p className="mt-1 text-sm text-[#3C4043] leading-relaxed">
-                          Round 1 ({COMPETITOR_USER} {GRAND_FINAL_R1_USER_SCORE}% vs{' '}
-                          {GRAND_FINAL_OPPONENT} {GRAND_FINAL_R1_OPPONENT_SCORE}%), Round 2 (
-                          {COMPETITOR_USER} {GRAND_FINAL_R2_USER_SCORE}% vs {GRAND_FINAL_OPPONENT}{' '}
-                          {GRAND_FINAL_R2_OPPONENT_SCORE}%), and Round 3 ({COMPETITOR_USER}{' '}
-                          {GRAND_FINAL_R3_USER_SCORE}% vs {GRAND_FINAL_OPPONENT}{' '}
-                          {GRAND_FINAL_R3_OPPONENT_SCORE}%) ended in a 1–1–1 tie. Further
-                          competition updates will be sent via official email.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.section>
               )}
             </>
           )}
@@ -580,7 +457,7 @@ export default function App() {
                 match={historyMatchConfig}
                 stage="completed"
                 remainingSeconds={0}
-                stageDurationSeconds={USER_EVAL_DELAY_SECONDS}
+                stageDurationSeconds={CELEBRATION_DURATION_SECONDS}
                 title={historyMatchConfig.sampleTitle}
                 body={historyMatchConfig.sampleBody}
                 submittedAt={`Completed in ${historyMatchConfig.label}`}
@@ -595,15 +472,16 @@ export default function App() {
 
           {activeTab === 'standings' && (
             <StandingsPanel
-              grandFinalStages={grandFinalStages}
-              grandFinalTitles={grandFinalTitles}
+              grandFinalOpponentReady={opponentReady}
+              grandFinalUserSubmitted={hasSubmittedFinal}
+              grandFinalArticleTitle={submittedTitle || articleTitle}
               onBackToMatch={() => setActiveTab('grandfinal')}
             />
           )}
         </div>
       </main>
 
-      <footer className="border-t border-[#DADCE0] bg-[#F8F9FA]">
+      <footer className="relative z-10 border-t border-[#DADCE0] bg-[#F8F9FA]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-[#5F6368]">
           <div>
             Google Article Writing Competition · M1 ({MATCH_1_USER_SCORE}% vs{' '}
@@ -613,7 +491,7 @@ export default function App() {
             M6 QF ({MATCH_6_USER_SCORE}% vs {MATCH_6_OPPONENT_SCORE}%) · M7 SF (
             {MATCH_7_USER_SCORE}% vs {MATCH_7_OPPONENT_SCORE}%) · Round of Favour (
             {MATCH_8_USER_SCORE}% vs {MATCH_8_OPPONENT_1_SCORE}% &amp; {MATCH_8_OPPONENT_2_SCORE}%)
-            · Grand Final: {COMPETITOR_USER} vs {GRAND_FINAL_OPPONENT} (3 Rounds)
+            · 2026 Grand Final: {COMPETITOR_USER} vs {GRAND_FINAL_OPPONENT}
           </div>
           <div className="flex items-center gap-5">
             <button
@@ -650,4 +528,5 @@ export default function App() {
     </div>
   );
 }
+
 

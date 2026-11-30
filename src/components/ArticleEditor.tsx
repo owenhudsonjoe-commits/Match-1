@@ -10,6 +10,8 @@ interface ArticleEditorProps {
   onChangeBody: (value: string) => void;
   onSubmit: () => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  submitDisabled?: boolean;
+  submitDisabledLabel?: string;
 }
 
 export const ArticleEditor: React.FC<ArticleEditorProps> = ({
@@ -20,6 +22,8 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
   onChangeBody,
   onSubmit,
   textareaRef,
+  submitDisabled = false,
+  submitDisabledLabel,
 }) => {
   const [notice, setNotice] = useState<string | null>(null);
   const stats = analyzeArticleText(body);
@@ -64,6 +68,12 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitDisabled) {
+      setNotice(
+        `Please wait for ${match.opponent} to finish writing before submitting your article.`
+      );
+      return;
+    }
     if (!body.trim()) {
       setNotice('Please write or paste your article before submitting.');
       textareaRef.current?.focus();
@@ -88,11 +98,9 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
                 id="paste-section-heading"
                 className="font-display text-base font-semibold text-[#202124] truncate"
               >
-                {match.roundNumber
-                  ? `${match.label} of 3 Workspace`
-                  : match.secondOpponent
-                    ? `${match.label} Triple Threat Workspace`
-                    : `${match.label} Editorial Workspace`}
+                {match.secondOpponent
+                  ? `${match.label} Triple Threat Workspace`
+                  : `${match.label} Editorial Workspace`}
               </h2>
               <p className="text-xs text-[#5F6368] truncate">
                 Writer: <span className="font-medium text-[#202124]">{match.user}</span>
@@ -199,10 +207,15 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
             )}
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-md bg-[#1A73E8] px-6 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#1557B0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2"
+              disabled={submitDisabled}
+              className={`inline-flex items-center gap-2 rounded-md px-6 py-2 text-sm font-medium text-white shadow-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2 ${
+                submitDisabled
+                  ? 'bg-[#80868B] cursor-not-allowed'
+                  : 'bg-[#1A73E8] hover:bg-[#1557B0] cursor-pointer'
+              }`}
             >
               <Send className="h-4 w-4" aria-hidden="true" />
-              Submit Article
+              {submitDisabled && submitDisabledLabel ? submitDisabledLabel : 'Submit Article'}
             </button>
           </div>
         </div>
