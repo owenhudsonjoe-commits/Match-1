@@ -33,6 +33,7 @@ import {
   MATCH_STANDINGS,
   RUBRIC_BANDS,
 } from '../data/competitionData';
+import { EvaluationStage } from './ScoreResultPanel';
 
 interface RubricPanelProps {
   onBackToMatch: () => void;
@@ -85,14 +86,14 @@ export const RubricPanel: React.FC<RubricPanelProps> = ({ onBackToMatch }) => {
 
 interface StandingsPanelProps {
   grandFinalOpponentReady: boolean;
-  grandFinalUserSubmitted: boolean;
+  grandFinalUserStage: EvaluationStage;
   grandFinalArticleTitle: string;
   onBackToMatch: () => void;
 }
 
 export const StandingsPanel: React.FC<StandingsPanelProps> = ({
   grandFinalOpponentReady,
-  grandFinalUserSubmitted,
+  grandFinalUserStage,
   grandFinalArticleTitle,
   onBackToMatch,
 }) => {
@@ -160,15 +161,18 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                 if (isGrandFinalUser) {
                   resolvedTitle =
                     grandFinalArticleTitle.trim() ||
-                    (grandFinalUserSubmitted
+                    (grandFinalUserStage !== 'idle'
                       ? 'Submitted 2026 Grand Final Entry'
                       : 'Awaiting Submission');
 
-                  if (!grandFinalUserSubmitted) {
+                  if (grandFinalUserStage === 'idle') {
                     resolvedScore = 'Pending';
                     resolvedStatus = grandFinalOpponentReady
                       ? 'Ready to Submit'
                       : 'After Sara Sharma';
+                  } else if (grandFinalUserStage === 'evaluating_user') {
+                    resolvedScore = 'Evaluating...';
+                    resolvedStatus = '2-Min Review in Progress';
                   } else {
                     resolvedScore = `${GRAND_FINAL_USER_SCORE}%`;
                     resolvedStatus = row.status;
@@ -178,7 +182,7 @@ export const StandingsPanel: React.FC<StandingsPanelProps> = ({
                   if (!grandFinalOpponentReady) {
                     resolvedScore = 'Writing...';
                     resolvedStatus = 'Writing Article (3m)';
-                  } else if (!grandFinalUserSubmitted) {
+                  } else if (grandFinalUserStage !== 'completed') {
                     resolvedScore = `${GRAND_FINAL_OPPONENT_SCORE}%`;
                     resolvedStatus = 'Score Revealed';
                   } else {

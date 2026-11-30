@@ -5,7 +5,7 @@ import { ArticleEditor } from './components/ArticleEditor';
 import { FireworksCelebration } from './components/FireworksCelebration';
 import { GoogleWordmark } from './components/GoogleWordmark';
 import { RubricPanel, StandingsPanel } from './components/RubricAndStandings';
-import { ScoreResultPanel } from './components/ScoreResultPanel';
+import { EvaluationStage, ScoreResultPanel } from './components/ScoreResultPanel';
 import { ActiveTab, TopBar } from './components/TopBar';
 import {
   COMPETITOR_USER,
@@ -40,6 +40,7 @@ import {
 } from './data/competitionData';
 
 const OPPONENT_WRITING_SECONDS = 180; // 3 minutes while Sara Sharma writes her article
+const USER_EVAL_DELAY_SECONDS = 120; // 2 minutes after submission before revealing Ayesha Khan's result & celebration
 const CELEBRATION_DURATION_SECONDS = 120; // 2 minutes of winning celebration & fireworks
 
 type HistoryMatchId =
@@ -87,16 +88,38 @@ export default function App() {
   );
 
   const hasSubmittedFinal = submissionTimestampMs !== null;
-  const celebrationElapsedSeconds =
+  const postSubmitElapsedSeconds =
     submissionTimestampMs !== null ? Math.max(0, (nowMs - submissionTimestampMs) / 1000) : 0;
+
+  const userResultStage: EvaluationStage = !hasSubmittedFinal
+    ? 'idle'
+    : postSubmitElapsedSeconds < USER_EVAL_DELAY_SECONDS
+      ? 'evaluating_user'
+      : 'completed';
+
+  const userEvalRemainingSeconds =
+    userResultStage === 'evaluating_user'
+      ? Math.max(0, USER_EVAL_DELAY_SECONDS - postSubmitElapsedSeconds)
+      : 0;
+
+  const celebrationElapsedSeconds =
+    userResultStage === 'completed'
+      ? Math.max(0, postSubmitElapsedSeconds - USER_EVAL_DELAY_SECONDS)
+      : 0;
   const celebrationActive =
-    hasSubmittedFinal && celebrationElapsedSeconds < CELEBRATION_DURATION_SECONDS;
-  const celebrationRemainingSeconds = hasSubmittedFinal
-    ? Math.max(0, CELEBRATION_DURATION_SECONDS - celebrationElapsedSeconds)
-    : 0;
+    userResultStage === 'completed' && celebrationElapsedSeconds < CELEBRATION_DURATION_SECONDS;
+  const celebrationRemainingSeconds =
+    userResultStage === 'completed'
+      ? Math.max(0, CELEBRATION_DURATION_SECONDS - celebrationElapsedSeconds)
+      : 0;
 
   useEffect(() => {
-    if (opponentReady && (!hasSubmittedFinal || !celebrationActive)) {
+    const needsTick =
+      !opponentReady ||
+      userResultStage === 'evaluating_user' ||
+      celebrationActive;
+
+    if (!needsTick) {
       return;
     }
 
@@ -105,7 +128,7 @@ export default function App() {
     }, 250);
 
     return () => window.clearInterval(intervalId);
-  }, [opponentReady, hasSubmittedFinal, celebrationActive]);
+  }, [opponentReady, userResultStage, celebrationActive]);
 
   const handleFocusEditor = () => {
     if (hasSubmittedFinal) return;
@@ -174,8 +197,8 @@ export default function App() {
 
           {activeTab === 'grandfinal' && (
             <>
-              {/* Opponent Live Writing Timer (3 minutes) & 97% Result Reveal before Ayesha submits */}
-              {!hasSubmittedFinal && (
+              {/* Opponent Live Writing Timer (3 minutes) & 97% Result Reveal (stays visible until final result reveals) */}
+              {userResultStage !== 'completed' && (
                 <section
                   aria-label="Grand Final Opponent Status"
                   className="mx-auto mb-6 w-full max-w-4xl"
@@ -243,9 +266,10 @@ export default function App() {
                             {GRAND_FINAL_OPPONENT} scored {GRAND_FINAL_OPPONENT_SCORE}%
                           </h2>
                           <p className="text-sm text-[#3C4043]">
-                            Article: &ldquo;{GRAND_FINAL_CONFIG.opponentArticleTitle}&rdquo;. Now{' '}
-                            <span className="font-semibold text-[#202124]">{COMPETITOR_USER}</span>
-                            , submit your Grand Final article below to compete for the 2026 title.
+                            Article: &ldquo;{GRAND_FINAL_CONFIG.opponentArticleTitle}&rdquo;.{' '}
+                            {userResultStage === 'evaluating_user'
+                              ? `${COMPETITOR_USER}\u2019s submission is under 2-minute evaluation below.`
+                              : `Now ${COMPETITOR_USER}, submit your Grand Final article below to compete for the 2026 title.`}
                           </p>
                         </div>
 
@@ -271,7 +295,7 @@ export default function App() {
               )}
 
               {/* 2-Minute Fireworks Celebration Live Strip (Visible right above result while fireworks run) */}
-              {hasSubmittedFinal && celebrationActive && (
+              {userResultStage === 'completed' && celebrationActive && (
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -329,14 +353,14 @@ export default function App() {
                 )}
               </AnimatePresence>
 
-              {/* Grand Final Result & 2026 Champion Celebration */}
-              {hasSubmittedFinal && (
+              {/* Grand Final 2-Minute Evaluation Timer -> Result & 2026 Champion Celebration */}
+              {userResultStage !== 'idle' && (
                 <div ref={resultRef} className="scroll-mt-6">
                   <ScoreResultPanel
                     match={GRAND_FINAL_CONFIG}
-                    stage="completed"
-                    remainingSeconds={0}
-                    stageDurationSeconds={CELEBRATION_DURATION_SECONDS}
+                    stage={userResultStage}
+                    remainingSeconds={userEvalRemainingSeconds}
+                    stageDurationSeconds={USER_EVAL_DELAY_SECONDS}
                     title={submittedTitle}
                     body={submittedBody}
                     submittedAt={submittedAt}
@@ -473,7 +497,7 @@ export default function App() {
           {activeTab === 'standings' && (
             <StandingsPanel
               grandFinalOpponentReady={opponentReady}
-              grandFinalUserSubmitted={hasSubmittedFinal}
+              grandFinalUserStage={userResultStage}
               grandFinalArticleTitle={submittedTitle || articleTitle}
               onBackToMatch={() => setActiveTab('grandfinal')}
             />

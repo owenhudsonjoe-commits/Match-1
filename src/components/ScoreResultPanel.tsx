@@ -217,8 +217,9 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
               <div className="flex items-center gap-2 text-xs font-medium text-[#1A73E8]">
                 <Clock className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  Step 1 of {match.secondOpponent ? 3 : 2} · {match.label} Article Review in
-                  Progress
+                  {isGrandFinal
+                    ? `${match.label} · 2-Minute Final Evaluation in Progress`
+                    : `Step 1 of ${match.secondOpponent ? 3 : 2} · ${match.label} Article Review in Progress`}
                 </span>
                 <span aria-hidden="true" className="text-[#5F6368]">·</span>
                 <span className="text-[#5F6368]">{submittedAt}</span>
@@ -232,14 +233,14 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
               </h2>
 
               <p className="text-sm text-[#5F6368] max-w-xl leading-relaxed">
-                Checking wording quality, impressive keywords, paragraph coherence, and editorial
-                clarity for &ldquo;{displayTitle}&rdquo;. Your percentage score will transition in
-                gently once the 2-minute review completes.
+                {isGrandFinal
+                  ? `Checking wording quality, impressive keywords, paragraph coherence, and editorial clarity for \u201c${displayTitle}\u201d. ${match.user}\u2019s final percentage and championship celebration will reveal gently once this 2-minute timer completes.`
+                  : `Checking wording quality, impressive keywords, paragraph coherence, and editorial clarity for \u201c${displayTitle}\u201d. Your percentage score will transition in gently once the 2-minute review completes.`}
               </p>
             </div>
 
             <div className="rounded-xl border border-[#DADCE0] bg-[#F8F9FA] px-5 py-4 text-center shrink-0 min-w-[148px]">
-              <div className="text-xs font-medium text-[#5F6368]">Score reveals in</div>
+              <div className="text-xs font-medium text-[#5F6368]">Result reveals in</div>
               <div className="mt-1 font-mono text-3xl font-bold text-[#1A73E8] tabular-nums">
                 {formatCountdown(remainingSeconds)}
               </div>
@@ -261,10 +262,13 @@ export const ScoreResultPanel: React.FC<ScoreResultPanelProps> = ({
 
           <div className="mt-6 border-t border-[#F1F3F4] pt-4 text-xs text-[#5F6368]">
             <span>
-              Submission locked for {match.label} · After {match.user}&rsquo;s percentage appears,{' '}
-              {match.secondOpponent
-                ? `${match.opponent}'s score reveals after 2 minutes, followed by ${match.secondOpponent.name}'s score and the winning message after 2 additional minutes.`
-                : `${match.opponent}'s score and the winning message will reveal after 2 additional minutes.`}
+              {isGrandFinal
+                ? `Submission locked for ${match.label} · ${match.opponent}\u2019s score (${match.opponentScore}%) is recorded. ${match.user}\u2019s final score and celebration will begin automatically after the 2-minute evaluation.`
+                : `Submission locked for ${match.label} · After ${match.user}\u2019s percentage appears, ${
+                    match.secondOpponent
+                      ? `${match.opponent}'s score reveals after 2 minutes, followed by ${match.secondOpponent.name}'s score and the winning message after 2 additional minutes.`
+                      : `${match.opponent}'s score and the winning message will reveal after 2 additional minutes.`
+                  }`}
             </span>
           </div>
         </div>
